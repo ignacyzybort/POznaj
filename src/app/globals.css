@@ -782,6 +782,151 @@ body {
   .pz-streak-passport-grid { grid-template-columns: 1fr 1fr; }
 }
 
+/* ─── Profile editorial layout ─── */
+
+.pz-profile-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.pz-profile-identity-main { flex: 1 1 180px; min-width: 0; padding-top: 52px; }
+.pz-profile-identity-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-basis: 100%;
+  padding-top: 4px;
+}
+.pz-profile-identity-actions .pz-btn {
+  height: 42px;
+  padding: 0 18px;
+  font-size: 13px;
+  border-radius: 99px;
+}
+
+.pz-profile-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+}
+.pz-profile-stat {
+  padding: 16px 10px;
+  text-align: center;
+  border-right: 1px solid var(--line-2);
+  border-bottom: 1px solid var(--line-2);
+}
+.pz-profile-stat:nth-child(2n) { border-right: 0; }
+.pz-profile-stat:nth-child(n + 3) { border-bottom: 0; }
+.pz-profile-stat-value {
+  font-family: var(--font-mono);
+  font-size: clamp(26px, 7vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: var(--ink);
+}
+.pz-profile-stat-label { margin-top: 6px; }
+
+.pz-profile-passport {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: center;
+  padding: 20px;
+  border-radius: 26px;
+  background: var(--bg-soft);
+  box-shadow: var(--shadow-sm);
+}
+.pz-profile-passport-card {
+  width: min(190px, 64%);
+  margin-inline: auto;
+  aspect-ratio: 3 / 4;
+}
+.pz-profile-passport-card > button { width: 100%; height: 100%; }
+.pz-profile-districts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px 14px;
+  margin: 16px 0 20px;
+}
+.pz-profile-district {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.pz-profile-district-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  border: 1px solid var(--line-2);
+  flex-shrink: 0;
+}
+.pz-profile-district[data-visited="true"] { color: var(--ink); font-weight: 600; }
+.pz-profile-district[data-visited="true"] .pz-profile-district-dot {
+  background: var(--sage);
+  border-color: var(--sage);
+}
+.pz-profile-district-count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-4);
+}
+
+.pz-profile-signout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  margin-top: 36px;
+}
+
+.pz-profile-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.pz-profile-split { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.pz-profile-challenges { display: grid; grid-template-columns: 1fr; gap: 16px; }
+
+@media (min-width: 600px) {
+  .pz-profile-split { grid-template-columns: 1fr 1fr; }
+}
+
+@media (min-width: 640px) {
+  .pz-profile-passport { grid-template-columns: 1fr 200px; gap: 24px; padding: 24px; }
+  .pz-profile-passport-card { width: 200px; margin: 0 0 0 auto; }
+}
+
+@media (min-width: 700px) {
+  .pz-profile-grid { grid-template-columns: 1.2fr 0.8fr; gap: 18px; }
+  .pz-profile-challenges { grid-template-columns: 1fr 1fr; gap: 18px 24px; }
+}
+
+@media (min-width: 900px) {
+  .pz-profile-signout {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 72px;
+    align-items: start;
+    margin-top: 44px;
+  }
+  .pz-profile-identity { align-items: flex-start; }
+  .pz-profile-identity-main { padding-top: 56px; }
+  .pz-profile-identity-actions {
+    flex-basis: auto;
+    margin-left: auto;
+    padding-top: 56px;
+  }
+  .pz-profile-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pz-profile-stat { border-bottom: 0; }
+  .pz-profile-stat:nth-child(2n) { border-right: 1px solid var(--line-2); }
+  .pz-profile-stat:last-child { border-right: 0; }
+  .pz-profile-passport { grid-template-columns: 1fr 230px; gap: 36px; padding: 28px; }
+  .pz-profile-passport-card { width: 230px; margin: 0 0 0 auto; }
+  .pz-profile-grid { grid-template-columns: 1.2fr 0.8fr; gap: 22px; }
+  .pz-profile-challenges { grid-template-columns: 1fr 1fr; gap: 18px 28px; }
+}
+
 /* Slow devices — drop expensive blur from animations */
 @media (prefers-reduced-power), (max-width: 400px) {
   .pz-fade-in, .pz-card-stagger {

@@ -9,24 +9,50 @@ export default async function ProfilPage() {
 
   if (!session?.user?.id) {
     return (
-      <div className="pz-scroll" style={{ position: "absolute", inset: 0 }}>
-        <div className="pz-page" style={{ padding: "calc(16px + var(--safe-t)) 18px 96px" }}>
-          <div style={{ marginBottom: 20 }}>
-            <span className="pz-sans-display" style={{ fontSize: 16, color: "var(--ink)" }}>
-              poznaj<span style={{ color: "var(--sage)" }}>.</span>
-            </span>
-          </div>
-          <div style={{ maxWidth: 480, margin: "clamp(24px, 8vh, 72px) auto 0", textAlign: "center" }}>
-            <div className="pz-eyebrow" style={{ marginBottom: 14 }}>Twoje konto</div>
-            <div className="pz-display" style={{ fontSize: "clamp(64px, 12vw, 104px)", lineHeight: 0.9, letterSpacing: "-0.05em", marginBottom: 20 }}>
-              Ty<em>.</em>
-            </div>
-            <p style={{ fontSize: "var(--text-base)", lineHeight: 1.5, color: "var(--ink-3)", margin: "0 auto 24px", maxWidth: 340 }}>
-              Zaloguj się, aby zapisywać wydarzenia, zbierać pieczątki dzielnic i widzieć, gdzie idą znajomi.
-            </p>
-            <Link href="/login" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", height: 50, padding: "0 30px", borderRadius: 99, fontSize: "var(--text-base)", fontWeight: 600, background: "var(--ink)", color: "var(--bg)", textDecoration: "none" }}>Zaloguj się</Link>
-            <div style={{ marginTop: 28, paddingTop: 20, borderTop: "1px solid var(--line-2)" }}>
-              <Link href="/" style={{ fontSize: 13, fontWeight: 600, color: "var(--ink-3)", textDecoration: "none" }}>Albo najpierw zobacz, co się dzieje →</Link>
+      <div className="pz-scroll" style={{ position: "absolute", inset: 0, paddingBottom: "calc(96px + var(--safe-b))" }}>
+        <div className="pz-page">
+          <div style={{ padding: "0 18px" }}>
+            <header className="pz-masthead" style={{ marginTop: "calc(18px + var(--safe-t))" }}>
+              <div className="pz-masthead-meta">
+                <span className="pz-sans-display" style={{ fontSize: 17, color: "var(--ink)" }}>
+                  poznaj<span style={{ color: "var(--sage)" }}>.</span>
+                </span>
+                <Link href="/" className="pz-pill outline" style={{ textDecoration: "none" }}>Wydarzenia</Link>
+              </div>
+              <span className="pz-eyebrow" style={{ display: "block", marginBottom: 10 }}>Twoje konto</span>
+              <h1>
+                Twój<br /><em>Poznań.</em>
+              </h1>
+              <div className="pz-masthead-foot" style={{ justifyContent: "flex-end" }}>
+                <span className="pz-eyebrow">6 dzielnic · 1 paszport · Twój rok</span>
+              </div>
+            </header>
+
+            <div className="pz-profile-signout">
+              <div>
+                <p style={{ fontSize: "var(--text-base)", lineHeight: 1.55, color: "var(--ink-3)", margin: 0, maxWidth: 440 }}>
+                  Zaloguj się, aby zbierać pieczątki dzielnic, prowadzić swój paszport i widzieć, gdzie wybierają się znajomi.
+                </p>
+                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 24 }}>
+                  <Link href="/login" className="pz-btn primary">Zaloguj się</Link>
+                </div>
+              </div>
+
+              <div style={{ borderTop: "1.5px solid var(--ink)" }}>
+                {[
+                  ["01", "Paszport miejski", "Pieczątki za wydarzenia w sześciu dzielnicach."],
+                  ["02", "Wrapped", "Twój rok w kulturze — kategorie, miejsca, seria."],
+                  ["03", "Znajomi", "Sprawdź, co planują i gdzie się wybierają."],
+                ].map(([num, title, desc]) => (
+                  <div key={num} style={{ display: "flex", gap: 16, padding: "16px 0", borderBottom: "0.5px solid var(--line)" }}>
+                    <span className="pz-num" style={{ fontSize: 11, color: "var(--ink-4)", paddingTop: 3 }}>{num}</span>
+                    <div>
+                      <div className="pz-title" style={{ fontSize: 22, lineHeight: 1.1 }}>{title}</div>
+                      <div style={{ fontSize: 12.5, color: "var(--ink-3)", marginTop: 4 }}>{desc}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -47,6 +73,7 @@ export default async function ProfilPage() {
         district: true,
         image: true,
         coverImage: true,
+        createdAt: true,
         _count: { select: { attendance: true, sentFriendships: true } },
       },
     }),
@@ -170,6 +197,7 @@ export default async function ProfilPage() {
     : [];
 
   const initial: InitialProfile = {
+    now: new Date().toISOString(),
     user: {
       id: user.id,
       name: user.name,
@@ -178,6 +206,7 @@ export default async function ProfilPage() {
       district: user.district,
       image: user.image,
       coverImage: user.coverImage,
+      createdAt: user.createdAt.toISOString(),
       _count: user._count,
       friendCount: friends.length,
     },
