@@ -7,7 +7,7 @@ import HeatMeter from "@/components/heat-meter";
 import { addDays, format, isSameDay, startOfDay } from "date-fns";
 import { pl } from "date-fns/locale";
 
-export default function PlanClient({ events, personal = false }: { events: EventData[]; personal?: boolean }) {
+export default function PlanClient({ events }: { events: EventData[] }) {
   const today = startOfDay(new Date());
   const days = useMemo(
     () => Array.from({ length: 14 }, (_, i) => addDays(today, i)),
@@ -33,9 +33,9 @@ export default function PlanClient({ events, personal = false }: { events: Event
   return (
     <div className="pz-scroll" style={{ position: "absolute", inset: 0, padding: "calc(16px + var(--safe-t)) 0 100px" }}>
       <div className="pz-page" style={{ padding: "0 18px" }}>
-      <div className="pz-eyebrow" style={{ marginBottom: 6 }}>{personal ? "Twój kalendarz" : "Kalendarz"}</div>
-      <h1 className="pz-display" style={{ margin: "0 0 20px", fontSize: "var(--text-3xl)", fontWeight: 400, letterSpacing: "-0.035em" }}>
-        {personal ? "Twój plan." : "Następne dwa tygodnie."}
+      <div className="pz-eyebrow" style={{ marginBottom: 6 }}>Kalendarz</div>
+      <h1 className="pz-title" style={{ margin: "0 0 20px", fontSize: "var(--text-3xl)" }}>
+        Następne dwa tygodnie.
       </h1>
 
       {/* Day strip */}
@@ -68,8 +68,8 @@ export default function PlanClient({ events, personal = false }: { events: Event
       {dayEvents.length === 0 ? (
         <div style={{ padding: "64px 0", textAlign: "center", color: "var(--ink-4)" }}>
           <div className="pz-display" style={{ fontSize: 40, marginBottom: 12 }}>—</div>
-          <p style={{ fontSize: 15, fontWeight: 700 }}>{personal ? "Pusto w kalendarzu" : "Luz"}</p>
-          <p style={{ fontSize: 13, marginTop: 4 }}>{personal ? "Zapisz wydarzenie, a pojawi się tutaj" : "Idź na spacer na Cytadelę"}</p>
+          <p style={{ fontSize: 15, fontWeight: 700 }}>Luz</p>
+          <p style={{ fontSize: 13, marginTop: 4 }}>Idź na spacer na Cytadelę</p>
         </div>
       ) : (
         <div className="pz-plan-list" style={{ display: "grid", gap: 12 }}>
