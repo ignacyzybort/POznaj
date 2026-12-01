@@ -119,7 +119,7 @@ export default function EditProfile({
       }}>
         <div style={{ borderRadius: 28, padding: 24, margin: "0 16px", maxWidth: "24rem", width: "100%", background: "var(--bg-elev)", maxHeight: "85%", overflowY: "auto" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
-            <h2 className="pz-h" style={{ margin: 0, fontSize: 20, fontWeight: 700, letterSpacing: "-0.02em" }}>Edytuj profil</h2>
+            <h2 className="pz-title" style={{ margin: 0, fontSize: 24 }}>Edytuj profil</h2>
             <button onClick={close} aria-label="Zamknij" style={{ width: 44, height: 44, borderRadius: 99, border: 0, background: "var(--bg-soft)", color: "var(--ink)", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center" }}><CloseIcon size={16} /></button>
           </div>
 

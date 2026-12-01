@@ -295,8 +295,7 @@ export default function HomeClient({
         <h1>
           Poznań nie<br /><em>zasypia.</em>
         </h1>
-        <div className="pz-masthead-foot">
-          <span className="pz-issue-tag">№ {Math.ceil((today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / 86400000)}</span>
+        <div className="pz-masthead-foot" style={{ justifyContent: "flex-end" }}>
           <span className="pz-eyebrow">{total} wydarzeń w mieście</span>
         </div>
       </div>

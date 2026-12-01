@@ -161,7 +161,7 @@ export default function SettingsPage() {
         </button>
         <div>
           <div className="pz-eyebrow">Ustawienia</div>
-          <div className="pz-h" style={{ fontSize: 20, fontWeight: 700, letterSpacing: "-0.025em", color: "var(--ink)" }}>Preferencje</div>
+          <div className="pz-title" style={{ fontSize: "var(--text-2xl)" }}>Preferencje</div>
         </div>
       </div>
 
@@ -207,7 +207,7 @@ export default function SettingsPage() {
         {/* O aplikacji */}
         <div className="pz-card" style={{ padding: 16 }}>
           <div className="pz-h" style={{ fontSize: 15, fontWeight: 700, letterSpacing: "-0.02em", marginBottom: 8 }}>O POznaj</div>
-          <div style={{ fontSize: 12, color: "var(--ink-3)", lineHeight: 1.6 }}>
+          <div style={{ fontSize: "var(--text-sm)", color: "var(--ink-3)", lineHeight: 1.6 }}>
             POznaj pomaga odkrywać najlepsze wydarzenia w Poznaniu.
             Wersja 0.2 · Dane z PIK Poznań i poznan.pl.
           </div>

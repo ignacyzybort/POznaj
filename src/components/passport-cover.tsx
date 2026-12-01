@@ -51,9 +51,9 @@ export default function PassportCover({ userName, onOpen }: { userName: string; 
       }}>
         Paszport
       </div>
-      <div className="pz-h" style={{
-        fontSize: "clamp(26px, 7vw, 36px)", fontWeight: 800,
-        letterSpacing: "-0.02em",
+      <div className="pz-title" style={{
+        fontSize: "clamp(28px, 7.5vw, 38px)",
+        letterSpacing: "-0.01em",
         background: "linear-gradient(180deg, #D4B87A 0%, #A88B4A 50%, #C5A86D 100%)",
         WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
         filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.4))",

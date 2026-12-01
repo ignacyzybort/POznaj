@@ -75,7 +75,7 @@ export default function OnboardingPage() {
         {step === "welcome" && (
           <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", textAlign: "center" }}>
             <div className="pz-display" style={{ fontSize: 72, lineHeight: 0.8, marginBottom: 22, letterSpacing: "-0.05em" }}>P.</div>
-            <h1 className="pz-h" style={{ fontSize: "var(--text-3xl)", fontWeight: 800, letterSpacing: "-0.035em", margin: "0 0 12px", lineHeight: 1.05, color: "var(--ink)" }}>
+            <h1 className="pz-title" style={{ fontSize: "var(--text-3xl)", margin: "0 0 12px" }}>
               Cześć,<br />Poznaniaku.
             </h1>
             <p style={{ fontSize: 14, lineHeight: 1.6, color: "var(--ink-3)", margin: 0 }}>
@@ -88,7 +88,7 @@ export default function OnboardingPage() {
         {/* Categories */}
         {step === "categories" && (
           <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center" }}>
-            <h2 className="pz-h" style={{ fontSize: "var(--text-xl)", fontWeight: 700, letterSpacing: "-0.025em", margin: "0 0 8px", color: "var(--ink)" }}>
+            <h2 className="pz-title" style={{ fontSize: "var(--text-2xl)", margin: "0 0 8px" }}>
               Co Cię interesuje?
             </h2>
             <p style={{ fontSize: 13, marginBottom: 24, color: "var(--ink-3)" }}>
@@ -111,7 +111,7 @@ export default function OnboardingPage() {
         {/* Vibes */}
         {step === "vibes" && (
           <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center" }}>
-            <h2 className="pz-h" style={{ fontSize: "var(--text-xl)", fontWeight: 700, letterSpacing: "-0.025em", margin: "0 0 8px", color: "var(--ink)" }}>
+            <h2 className="pz-title" style={{ fontSize: "var(--text-2xl)", margin: "0 0 8px" }}>
               Jaki nastrój?
             </h2>
             <p style={{ fontSize: 13, marginBottom: 24, color: "var(--ink-3)" }}>
@@ -134,7 +134,7 @@ export default function OnboardingPage() {
         {/* District */}
         {step === "district" && (
           <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center" }}>
-            <h2 className="pz-h" style={{ fontSize: "var(--text-xl)", fontWeight: 700, letterSpacing: "-0.025em", margin: "0 0 8px", color: "var(--ink)" }}>
+            <h2 className="pz-title" style={{ fontSize: "var(--text-2xl)", margin: "0 0 8px" }}>
               Twoja dzielnica?
             </h2>
             <p style={{ fontSize: 13, marginBottom: 24, color: "var(--ink-3)" }}>
@@ -158,7 +158,7 @@ export default function OnboardingPage() {
         {step === "ready" && (
           <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", textAlign: "center" }}>
             <div className="pz-display" style={{ fontSize: 72, lineHeight: 0.8, marginBottom: 22, letterSpacing: "-0.05em" }}>OK.</div>
-            <h1 className="pz-h" style={{ fontSize: "var(--text-3xl)", fontWeight: 800, letterSpacing: "-0.035em", margin: "0 0 12px", color: "var(--ink)" }}>
+            <h1 className="pz-title" style={{ fontSize: "var(--text-3xl)", margin: "0 0 12px" }}>
               Gotowe.
             </h1>
             <p style={{ fontSize: 14, lineHeight: 1.6, color: "var(--ink-3)", margin: 0 }}>

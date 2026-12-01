@@ -15,11 +15,18 @@ export default function PlanClient({ events, personal = false }: { events: Event
   );
   const [selectedDay, setSelectedDay] = useState(today);
 
+  // A day shows every event happening that day — multi-day exhibitions,
+  // festivals and runs stay visible from startDate to endDate, not only on
+  // their first day.
+  const happensOn = (e: EventData, day: Date) => {
+    const start = startOfDay(new Date(e.startDate));
+    const end = startOfDay(new Date(e.endDate ?? e.startDate));
+    const d = startOfDay(day);
+    return start.getTime() <= d.getTime() && d.getTime() <= end.getTime();
+  };
+
   const dayEvents = useMemo(
-    () =>
-      events.filter((e) =>
-        isSameDay(startOfDay(new Date(e.startDate)), selectedDay)
-      ),
+    () => events.filter((e) => happensOn(e, selectedDay)),
     [events, selectedDay]
   );
 
@@ -35,7 +42,8 @@ export default function PlanClient({ events, personal = false }: { events: Event
       <div className="pz-scroll" style={{ display: "flex", gap: 8, paddingBottom: 12, marginBottom: 20, overflowX: "auto" }}>
         {days.map((day) => {
           const active = isSameDay(day, selectedDay);
-          const hasEvents = events.some((e) => isSameDay(startOfDay(new Date(e.startDate)), day));
+          const dayCount = events.filter((e) => happensOn(e, day)).length;
+          const hasEvents = dayCount > 0;
           return (
             <button
               key={day.toISOString()}
@@ -47,7 +55,9 @@ export default function PlanClient({ events, personal = false }: { events: Event
               <span className="pz-eyebrow" style={{ fontSize: 9, color: active ? "var(--bg)" : "var(--ink-4)" }}>{format(day, "EEEEEE", { locale: pl })}</span>
               <span style={{ fontSize: 18, fontWeight: 700 }}>{format(day, "d")}</span>
               {hasEvents && (
-                <span style={{ width: 4, height: 4, borderRadius: 99, background: active ? "var(--bg)" : "var(--ink-4)" }} />
+                <span className="pz-num" style={{ fontSize: 8.5, fontWeight: 600, lineHeight: 1, color: active ? "var(--bg)" : "var(--ink-4)", opacity: 0.9 }}>
+                  {dayCount}
+                </span>
               )}
             </button>
           );
@@ -64,7 +74,15 @@ export default function PlanClient({ events, personal = false }: { events: Event
       ) : (
         <div className="pz-plan-list" style={{ display: "grid", gap: 12 }}>
           {dayEvents
-            .sort((a, b) => (a.time ?? "00:00").localeCompare(b.time ?? "00:00"))
+            .sort((a, b) => {
+              // events starting today first (by showtime), then ongoing multi-day events
+              const aStarts = isSameDay(startOfDay(new Date(a.startDate)), selectedDay) ? 0 : 1;
+              const bStarts = isSameDay(startOfDay(new Date(b.startDate)), selectedDay) ? 0 : 1;
+              if (aStarts !== bStarts) return aStarts - bStarts;
+              const at = a.time ?? "99:99";
+              const bt = b.time ?? "99:99";
+              return at.localeCompare(bt) || a.title.localeCompare(b.title, "pl");
+            })
             .map((ev) => {
               const showtimes = ev.time?.split(",").map((t) => t.trim()).filter(Boolean) ?? [];
               return (
@@ -95,6 +113,9 @@ export default function PlanClient({ events, personal = false }: { events: Event
                   </p>
                   <p style={{ fontSize: 12, marginTop: 2, color: "var(--ink-3)" }}>
                     {ev.placeName} · {districts.find(d => d.value === ev.district)?.label ?? "Poznań"}
+                    {startOfDay(new Date(ev.endDate ?? ev.startDate)).getTime() > startOfDay(new Date(ev.startDate)).getTime() && (
+                      <span style={{ color: "var(--ink-4)" }}> · do {format(new Date(ev.endDate), "d MMM", { locale: pl })}</span>
+                    )}
                   </p>
                 </div>
               </Link>

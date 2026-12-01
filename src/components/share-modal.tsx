@@ -97,7 +97,7 @@ export default function ShareModal({
           cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center",
         }}><CloseIcon size={18} /></button>
         <div>
-          <div className="pz-h" style={{ fontSize: 18, fontWeight: 700, letterSpacing: "-0.025em", color: "var(--ink)" }}>
+          <div className="pz-title" style={{ fontSize: 22, color: "var(--ink)" }}>
             Wyślij znajomemu
           </div>
           <div style={{ fontSize: 12.5, color: "var(--ink-3)", marginTop: 1, maxWidth: 260, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>

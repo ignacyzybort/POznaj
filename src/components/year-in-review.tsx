@@ -94,7 +94,7 @@ export default function YearInReview({ open, onClose, stats }: {
           {s.type === "hero" && (
             <div style={{ textAlign: "center" }}>
               <div style={{ fontSize: 14, fontWeight: 700, opacity: 0.6, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 8 }}>POznaj Wrapped</div>
-              <div className="pz-h" style={{ fontSize: "clamp(48px, 14vw, 80px)", fontWeight: 800, lineHeight: 0.9, letterSpacing: "-0.05em", marginBottom: 12 }}>{s.big}</div>
+              <div className="pz-title" style={{ fontSize: "clamp(52px, 15vw, 88px)", lineHeight: 0.9, marginBottom: 12 }}>{s.big}</div>
               <div style={{ fontSize: "clamp(16px, 4vw, 22px)", fontWeight: 600, opacity: 0.85 }}>{s.label}</div>
               <div style={{ fontSize: 13, opacity: 0.5, marginTop: 8 }}>{s.sub}</div>
             </div>
@@ -103,7 +103,7 @@ export default function YearInReview({ open, onClose, stats }: {
           {s.type === "bars" && (
             <div style={{ width: "100%" }}>
               <div style={{ fontSize: 13, fontWeight: 700, opacity: 0.5, marginBottom: 16, textAlign: "center" }}>{s.title}</div>
-              <div className="pz-h" style={{ fontSize: "clamp(36px, 10vw, 56px)", fontWeight: 800, lineHeight: 0.9, letterSpacing: "-0.04em", textAlign: "center", marginBottom: 20 }}>{s.big}</div>
+              <div className="pz-title" style={{ fontSize: "clamp(36px, 10vw, 56px)", lineHeight: 0.9, textAlign: "center", marginBottom: 20 }}>{s.big}</div>
               {s.bars && (
                 <div style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 140 }}>
                   {s.bars.map((v, i) => {
@@ -123,7 +123,7 @@ export default function YearInReview({ open, onClose, stats }: {
 
           {s.type === "breakdown" && (
             <div style={{ width: "100%" }}>
-              <div className="pz-h" style={{ fontSize: "clamp(32px, 8vw, 48px)", fontWeight: 800, lineHeight: 0.9, letterSpacing: "-0.04em", textAlign: "center", marginBottom: 24 }}>{s.big}</div>
+              <div className="pz-title" style={{ fontSize: "clamp(32px, 8vw, 48px)", lineHeight: 0.9, textAlign: "center", marginBottom: 24 }}>{s.big}</div>
               {s.items && (
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   {s.items.slice(0, 5).map((item) => {
@@ -148,7 +148,7 @@ export default function YearInReview({ open, onClose, stats }: {
 
           {s.type === "bigtext" && (
             <div style={{ textAlign: "center" }}>
-              <div className="pz-h" style={{ fontSize: "clamp(48px, 14vw, 80px)", fontWeight: 800, lineHeight: 0.9, letterSpacing: "-0.05em", marginBottom: 8 }}>{s.big}</div>
+              <div className="pz-title" style={{ fontSize: "clamp(48px, 14vw, 80px)", lineHeight: 0.9, marginBottom: 8 }}>{s.big}</div>
               <div style={{ fontSize: "clamp(14px, 3vw, 18px)", fontWeight: 600, opacity: 0.7 }}>{s.label}</div>
               {s.sub && <div style={{ fontSize: 13, opacity: 0.45, marginTop: 16 }}>{s.sub}</div>}
             </div>

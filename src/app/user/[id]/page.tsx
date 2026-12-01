@@ -135,7 +135,7 @@ export default function UserPage() {
             )}
           </div>
           <div style={{ flex: 1 }}>
-            <div className="pz-h" style={{ fontSize: 18, fontWeight: 700, letterSpacing: "-0.025em", color: "var(--ink)" }}>{user.name ?? "Użytkownik"}</div>
+            <div className="pz-title" style={{ fontSize: 24, color: "var(--ink)" }}>{user.name ?? "Użytkownik"}</div>
             <div style={{ fontSize: 13, color: "var(--ink-3)" }}>
               {user.handle ? `@${user.handle}` : ""}{districtLabel ? ` · ${districtLabel}` : ""}
             </div>
@@ -226,7 +226,7 @@ export default function UserPage() {
       {/* Recent activity */}
       {activities.length > 0 && (
         <div style={{ padding: "18px 18px 0" }}>
-          <h2 className="pz-h" style={{ margin: 0, fontSize: 17, fontWeight: 700, letterSpacing: "-0.02em", marginBottom: 12 }}>Ostatnia aktywność</h2>
+          <h2 className="pz-title" style={{ margin: "0 0 12px", fontSize: 22 }}>Ostatnia aktywność</h2>
           <div style={{ display: "flex", flexDirection: "column" }}>
             {activities.map((a) => {
               const timeStr = fmtFullDate(new Date(a.createdAt));

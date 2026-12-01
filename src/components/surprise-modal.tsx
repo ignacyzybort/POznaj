@@ -113,7 +113,7 @@ export default function SurpriseModal({
         )}
         <div style={{ textAlign: "center", marginBottom: 20 }}>
           <ShuffleIcon size={20} />
-          <h2 className="pz-h" style={{ fontSize: "var(--text-lg)", fontWeight: 700, marginTop: 8, color: "var(--ink)" }}>Zaskocz mnie</h2>
+          <h2 className="pz-title" style={{ fontSize: 24, marginTop: 8, color: "var(--ink)" }}>Zaskocz mnie</h2>
           <p style={{ fontSize: "var(--text-xs)", color: "var(--ink-3)", margin: 0 }}>
             {phase === "spinning" ? (done.filter(Boolean).length ? "Zwalniamy..." : "Losowanie...") : picked ? "Świetny wybór!" : "Kliknij, aby wybrać"}
           </p>

@@ -70,8 +70,8 @@ export default function PassportCard({
         }}>
           Paszport
         </div>
-        <div className="pz-h" style={{
-          fontSize: "clamp(14px, 4vw, 18px)", fontWeight: 800, letterSpacing: "-0.015em",
+        <div className="pz-title" style={{
+          fontSize: "clamp(15px, 4.2vw, 19px)", letterSpacing: "-0.01em",
           background: "linear-gradient(180deg, #D4B87A 0%, #A88B4A 100%)",
           WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
           filter: "drop-shadow(0 1px 1px rgba(0,0,0,0.3))",

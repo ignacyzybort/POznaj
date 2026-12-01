@@ -121,7 +121,7 @@ export default function VibeQuiz({ onClose }: { onClose: () => void }) {
       <div style={{ margin: "0 16px", maxWidth: 384, width: "100%", padding: 24, borderRadius: 28, background: "var(--bg-elev)", maxHeight: "80%", overflow: "auto" }}>
         <div style={{ textAlign: "center", marginBottom: 16 }}>
           <span className="pz-eyebrow">Wyniki</span>
-          <h2 className="pz-h" style={{ fontSize: "var(--text-lg)", fontWeight: 700, marginTop: 8, color: "var(--ink)" }}>Dopasowaliśmy dla Ciebie</h2>
+          <h2 className="pz-title" style={{ fontSize: 24, marginTop: 8, color: "var(--ink)" }}>Dopasowaliśmy dla Ciebie</h2>
           <p style={{ fontSize: "var(--text-sm)", color: "var(--ink-3)" }}>Najlepsze wydarzenia na dziś</p>
         </div>
 
@@ -168,7 +168,7 @@ export default function VibeQuiz({ onClose }: { onClose: () => void }) {
       <p className="pz-eyebrow" style={{ marginBottom: 4 }}>
         Pytanie {step + 1} z {questions.length}
       </p>
-      <h2 className="pz-h" style={{ fontSize: "var(--text-xl)", fontWeight: 700, color: "var(--ink)", margin: "0 0 16px" }}>{q.question}</h2>
+      <h2 className="pz-title" style={{ fontSize: "var(--text-2xl)", color: "var(--ink)", margin: "0 0 16px" }}>{q.question}</h2>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 16 }}>
         {q.options.map((opt, i) => (

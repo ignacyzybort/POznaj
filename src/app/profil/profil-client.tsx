@@ -234,7 +234,7 @@ export default function ProfilClient({ initial }: { initial: InitialProfile }) {
             )}
           </div>
           <div style={{ paddingBottom: 4 }}>
-            <h1 className="pz-h" style={{ fontSize: "var(--text-xl)", fontWeight: 700, letterSpacing: "-0.025em", lineHeight: 1.1, color: "var(--ink)", margin: 0 }}>{name}</h1>
+            <h1 className="pz-title" style={{ fontSize: "var(--text-2xl)", color: "var(--ink)", margin: 0 }}>{name}</h1>
             <div style={{ fontSize: "var(--text-sm)", color: "var(--ink-3)", marginTop: 1 }}>@{handle}{districtLabel ? ` · ${districtLabel}` : ""}</div>
           </div>
         </div>
@@ -415,7 +415,7 @@ export default function ProfilClient({ initial }: { initial: InitialProfile }) {
       {/* Friends */}
       <div style={{ padding: "0 18px 6px" }}>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 10 }}>
-          <h2 className="pz-h" style={{ margin: 0, fontSize: "var(--text-xl)", fontWeight: 700, letterSpacing: "-0.02em" }}>Znajomi</h2>
+          <h2 className="pz-title" style={{ margin: 0, fontSize: "var(--text-2xl)" }}>Znajomi</h2>
           <button onClick={() => setInviteOpen(true)} style={{ border: 0, background: "transparent", color: "var(--ink-3)", fontSize: "var(--text-xs)", fontWeight: 600, cursor: "pointer" }}>Zaproś +</button>
         </div>
       </div>
@@ -434,7 +434,7 @@ export default function ProfilClient({ initial }: { initial: InitialProfile }) {
 
       {/* Activity feed */}
       <div style={{ padding: "8px 18px 0" }}>
-        <h2 className="pz-h" style={{ margin: "8px 0 12px", fontSize: "var(--text-xl)", fontWeight: 700, letterSpacing: "-0.02em" }}>Co u znajomych</h2>
+        <h2 className="pz-title" style={{ margin: "8px 0 12px", fontSize: "var(--text-2xl)" }}>Co u znajomych</h2>
         {activities.length > 0 ? (
           <div style={{ display: "flex", flexDirection: "column" }}>
             {activities.map((a) => (

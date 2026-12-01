@@ -9,7 +9,7 @@ export default function Error({
   return (
     <div style={{ minHeight: "100dvh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 24, background: "var(--bg)", textAlign: "center" }}>
       <div className="pz-display" style={{ fontSize: 56, marginBottom: 16 }}>?</div>
-      <h1 className="pz-h" style={{ margin: "0 0 8px", fontSize: "var(--text-xl)", fontWeight: 700, letterSpacing: "-0.025em", color: "var(--ink)" }}>
+      <h1 className="pz-title" style={{ margin: "0 0 8px", fontSize: "var(--text-3xl)" }}>
         Coś poszło nie tak
       </h1>
       <p style={{ fontSize: "var(--text-sm)", color: "var(--ink-3)", margin: "0 0 20px", maxWidth: 300 }}>

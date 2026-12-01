@@ -94,9 +94,7 @@ export default function FiltersSheet({
           padding: "14px 18px 8px", display: "flex",
           alignItems: "center", justifyContent: "space-between",
         }}>
-          <h2 className="pz-h" style={{
-            margin: 0, fontSize: 24, fontWeight: 700, letterSpacing: "-0.025em",
-          }}>Filtry</h2>
+          <h2 className="pz-title" style={{ margin: 0, fontSize: 30 }}>Filtry</h2>
           <button onClick={close} aria-label="Zamknij" autoFocus style={{
             width: 44, height: 44, borderRadius: 99, border: 0,
             background: "var(--bg-soft)", color: "var(--ink)", cursor: "pointer",
