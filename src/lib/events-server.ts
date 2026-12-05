@@ -1,10 +1,51 @@
 import { prisma } from "@/lib/prisma";
-import type { EventData } from "@/lib/data";
+import type { EventData, PlanEvent } from "@/lib/data";
 
 export type EventQueryOpts = {
   limit?: number;
   sort?: "date" | "score";
 };
+
+// The 14-day calendar only ever shows this window. Events starting after it
+// would be serialized into the RSC payload and never rendered.
+const PLAN_HORIZON_DAYS = 15;
+
+export async function getPlanEvents(): Promise<PlanEvent[]> {
+  const now = new Date();
+  const horizon = new Date(now.getTime() + PLAN_HORIZON_DAYS * 24 * 60 * 60 * 1000);
+
+  const events = await prisma.event.findMany({
+    where: {
+      endDate: { gte: now },
+      startDate: { lte: horizon },
+    },
+    select: {
+      id: true,
+      title: true,
+      startDate: true,
+      endDate: true,
+      time: true,
+      placeName: true,
+      district: true,
+      category: true,
+      score: true,
+    },
+    orderBy: [{ startDate: "asc" }, { score: "desc" }],
+    take: 500,
+  });
+
+  return events.map((e) => ({
+    id: e.id,
+    title: e.title,
+    startDate: e.startDate.toISOString(),
+    endDate: e.endDate.toISOString(),
+    time: e.time ?? undefined,
+    placeName: e.placeName,
+    district: e.district,
+    category: e.category,
+    score: e.score,
+  }));
+}
 
 export async function getMapEvents(): Promise<EventData[]> {
   const events = await prisma.event.findMany({

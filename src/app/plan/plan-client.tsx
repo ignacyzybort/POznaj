@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { EventData, categories, categoryColors, districts } from "@/lib/data";
+import { PlanEvent, categories, categoryColors, districts } from "@/lib/data";
 import Link from "next/link";
 import HeatMeter from "@/components/heat-meter";
 import { addDays, format, isSameDay, startOfDay } from "date-fns";
 import { pl } from "date-fns/locale";
 
-export default function PlanClient({ events }: { events: EventData[] }) {
+export default function PlanClient({ events }: { events: PlanEvent[] }) {
   const today = startOfDay(new Date());
   const days = useMemo(
     () => Array.from({ length: 14 }, (_, i) => addDays(today, i)),
@@ -19,7 +19,7 @@ export default function PlanClient({ events }: { events: EventData[] }) {
   // A day shows every event happening that day — multi-day exhibitions,
   // festivals and runs stay visible from startDate to endDate, not only on
   // their first day.
-  const happensOn = (e: EventData, day: Date) => {
+  const happensOn = (e: PlanEvent, day: Date) => {
     const start = startOfDay(new Date(e.startDate));
     const end = startOfDay(new Date(e.endDate ?? e.startDate));
     const d = startOfDay(day);

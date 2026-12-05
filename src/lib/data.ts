@@ -22,6 +22,14 @@ export interface EventData {
   friendsGoing?: { name: string; image?: string }[];
 }
 
+// The calendar renders a compact row per event, so it only needs these fields.
+// Keeping the shape narrow avoids shipping descriptions and image URLs for the
+// whole two-week catalogue to the browser.
+export type PlanEvent = Pick<
+  EventData,
+  "id" | "title" | "startDate" | "endDate" | "time" | "placeName" | "district" | "category" | "score"
+>;
+
 export const districts = [
   { value: "Centrum", label: "Centrum" },
   { value: "StareMiasto", label: "Stare Miasto" },
