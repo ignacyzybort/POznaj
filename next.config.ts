@@ -45,6 +45,12 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   turbopack: {},
+  // Next streams metadata after <head> for normal user agents, which leaves
+  // <title>/<meta description> in <body>. Googlebot is not in Next's default
+  // html-limited list, so event and venue descriptions could be ignored.
+  // Blocking the metadata render puts them in <head> for every request; the
+  // pages are dynamic anyway, so this costs one query before the shell flushes.
+  htmlLimitedBots: /.*/,
   images: {
     deviceSizes: [320, 420, 768, 1024, 1440],
     imageSizes: [64, 96, 128, 192, 256],

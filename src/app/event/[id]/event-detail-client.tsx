@@ -229,7 +229,7 @@ export default function EventDetailClient({
 
       <div className="pz-actionbar-wrap" style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "14px 0 calc(28px + var(--safe-b))", background: "linear-gradient(180deg, transparent, var(--bg) 30%)", transform: actionBarVisible ? "translateY(0)" : "translateY(80px)", opacity: actionBarVisible ? 1 : 0, transition: "transform 0.4s var(--ease-spring), opacity 0.3s var(--ease-out-quart)", transitionDelay: "0.3s" }}>
         <div className="pz-page pz-detail-column pz-actionbar" style={{ display: "flex", gap: 10, padding: "0 16px" }}>
-        <button onClick={() => { setAnimatingSave(true); toggleSave(); setTimeout(() => setAnimatingSave(false), 400); }} style={{ width: 50, height: 50, borderRadius: 99, border: 0, background: saved ? "var(--ink)" : "var(--bg-soft)", color: saved ? "var(--bg)" : "var(--ink)", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+        <button onClick={() => { setAnimatingSave(true); toggleSave(); setTimeout(() => setAnimatingSave(false), 400); }} aria-label={saved ? "Usuń z listy" : "Zapisz na liście"} aria-pressed={saved} style={{ width: 50, height: 50, borderRadius: 99, border: 0, background: saved ? "var(--ink)" : "var(--bg-soft)", color: saved ? "var(--bg)" : "var(--ink)", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
           <span className={saved && animatingSave ? "pz-bookmark-draw" : ""}>{saved ? <BookmarkIcon size={20} fill /> : <BookmarkIcon size={20} />}</span>
         </button>
         <button onClick={toggleGoing} className="pz-btn primary pz-btn-ripple" style={{ flex: 1, background: going ? "var(--sage)" : "var(--ink)" }}>

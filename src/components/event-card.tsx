@@ -51,11 +51,11 @@ export default function EventCard({
           <HeatMeter score={event.score} />
         </div>
 
-        <h3 className="pz-display" style={{
+        <h2 className="pz-display" style={{
           fontSize: dense ? 18 : 22, fontWeight: 400, letterSpacing: "-0.025em",
           margin: 0, lineHeight: 1.05, cursor: "pointer",
           display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden",
-        }}>{event.title}</h3>
+        }}>{event.title}</h2>
 
         {multiSeance && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 6 }}>
@@ -77,7 +77,7 @@ export default function EventCard({
 
         <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8, color: "var(--ink-3)", fontSize: 13, minWidth: 0 }}>
           <span style={{ width: 14, height: 14, flexShrink: 0 }}><PinIcon size={14} /></span>
-          <Link href={`/miejsca/${getVenueSlug(event.placeName)}`} onClick={(e) => e.stopPropagation()} style={{ position: "relative", zIndex: 2, fontWeight: 500, color: "inherit", textDecoration: "none", minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          <Link href={`/miejsca/${getVenueSlug(event.placeName)}`} onClick={(e) => e.stopPropagation()} style={{ position: "relative", zIndex: 2, display: "inline-flex", alignItems: "center", minHeight: 24, fontWeight: 500, color: "inherit", textDecoration: "none", minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {event.placeName}
           </Link>
           <span style={{ opacity: 0.5, flexShrink: 0 }}>·</span>
@@ -93,7 +93,7 @@ export default function EventCard({
               </span>
             )}
           </div>
-          <button onClick={(e) => { e.stopPropagation(); pop(); onSave?.(); }} aria-label="Zapisz" className={bouncing ? "pz-bookmark-bounce" : ""} style={{
+          <button onClick={(e) => { e.stopPropagation(); pop(); onSave?.(); }} aria-label={saved ? "Usuń z listy" : "Zapisz na liście"} aria-pressed={saved} className={bouncing ? "pz-bookmark-bounce" : ""} style={{
             position: "relative", zIndex: 2,
             border: 0, background: "transparent", color: saved ? "var(--ink)" : "var(--ink-4)",
             cursor: "pointer", padding: 0, display: "inline-flex", width: 44, height: 44, alignItems: "center", justifyContent: "center",
