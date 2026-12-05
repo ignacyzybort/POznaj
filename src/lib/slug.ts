@@ -128,5 +128,7 @@ export function getVenueSearch(slug: string): string {
 export function getVenueLabel(slug: string): string | null {
   const name = SLUG_TO_SEARCH[decodeSlugParam(slug)];
   if (!name) return null;
-  return name.replace(/\b\w/g, (c) => c.toUpperCase());
+  // Unicode-aware capitalisation: \b\w is ASCII-only and turned "Użytkowych"
+  // into "UżYtkowych" because "ż" is not a word character for \w.
+  return name.replace(/(^|[\s-])(\p{L})/gu, (_, sep: string, char: string) => sep + char.toUpperCase());
 }

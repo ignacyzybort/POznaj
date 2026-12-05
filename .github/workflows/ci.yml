@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [pre-prod]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      # Build-time placeholders: every DB-backed route is dynamic, so the
+      # build must not open a connection. Tests are pure and need no DB.
+      DATABASE_URL: postgres://user:password@localhost:5432/poznaj
+      AUTH_SECRET: ci-only-secret-ci-only-secret-1234
+      AUTH_TRUST_HOST: "true"
+      NEXT_PUBLIC_SITE_URL: https://po-znaj.pl
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Lint (known debt, advisory until the 70 errors are cleared)
+        run: npm run lint
+        continue-on-error: true
+
+      - name: Production build
+        run: npm run build

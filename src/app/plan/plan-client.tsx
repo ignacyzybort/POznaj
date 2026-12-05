@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { EventData, categoryColors, districts } from "@/lib/data";
+import { EventData, categories, categoryColors, districts } from "@/lib/data";
 import Link from "next/link";
 import HeatMeter from "@/components/heat-meter";
 import { addDays, format, isSameDay, startOfDay } from "date-fns";
@@ -14,6 +14,7 @@ export default function PlanClient({ events }: { events: EventData[] }) {
     [today],
   );
   const [selectedDay, setSelectedDay] = useState(today);
+  const [category, setCategory] = useState<string | null>(null);
 
   // A day shows every event happening that day — multi-day exhibitions,
   // festivals and runs stay visible from startDate to endDate, not only on
@@ -25,24 +26,65 @@ export default function PlanClient({ events }: { events: EventData[] }) {
     return start.getTime() <= d.getTime() && d.getTime() <= end.getTime();
   };
 
+  // Kino is over half of the catalogue, so a category chip is the quickest
+  // way to turn a dense day into something browsable.
+  const availableCategories = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const event of events) counts.set(event.category, (counts.get(event.category) ?? 0) + 1);
+    return categories
+      .filter((c) => counts.has(c.value))
+      .map((c) => ({ ...c, count: counts.get(c.value) ?? 0 }));
+  }, [events]);
+
+  const visibleEvents = useMemo(
+    () => (category ? events.filter((e) => e.category === category) : events),
+    [events, category]
+  );
+
   const dayEvents = useMemo(
-    () => events.filter((e) => happensOn(e, selectedDay)),
-    [events, selectedDay]
+    () => visibleEvents.filter((e) => happensOn(e, selectedDay)),
+    [visibleEvents, selectedDay]
   );
 
   return (
     <div className="pz-scroll" style={{ position: "absolute", inset: 0, padding: "calc(16px + var(--safe-t)) 0 100px" }}>
       <div className="pz-page" style={{ padding: "0 18px" }}>
       <div className="pz-eyebrow" style={{ marginBottom: 6 }}>Kalendarz</div>
-      <h1 className="pz-title" style={{ margin: "0 0 20px", fontSize: "var(--text-3xl)" }}>
+      <h1 className="pz-title" style={{ margin: "0 0 16px", fontSize: "var(--text-3xl)" }}>
         Następne dwa tygodnie.
       </h1>
 
+      {/* Category filter */}
+      <div className="pz-scroll-x" style={{ display: "flex", gap: 8, paddingBottom: 10, marginBottom: 12 }}>
+        <button
+          onClick={() => setCategory(null)}
+          className="pz-chip"
+          data-active={category === null ? "true" : undefined}
+          aria-pressed={category === null}
+          style={{ flexShrink: 0 }}
+        >
+          Wszystkie
+        </button>
+        {availableCategories.map((c) => (
+          <button
+            key={c.value}
+            onClick={() => setCategory(category === c.value ? null : c.value)}
+            className="pz-chip"
+            data-active={category === c.value ? "true" : undefined}
+            aria-pressed={category === c.value}
+            style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 6 }}
+          >
+            {c.label}
+            <span className="pz-num" style={{ fontSize: 9.5, opacity: 0.65 }}>{c.count}</span>
+          </button>
+        ))}
+      </div>
+
       {/* Day strip */}
-      <div className="pz-scroll" style={{ display: "flex", gap: 8, paddingBottom: 12, marginBottom: 20, overflowX: "auto" }}>
+      <div className="pz-scroll-x" style={{ display: "flex", gap: 8, paddingBottom: 12, marginBottom: 20 }}>
         {days.map((day) => {
           const active = isSameDay(day, selectedDay);
-          const dayCount = events.filter((e) => happensOn(e, day)).length;
+          const dayCount = visibleEvents.filter((e) => happensOn(e, day)).length;
           const hasEvents = dayCount > 0;
           return (
             <button
@@ -73,7 +115,7 @@ export default function PlanClient({ events }: { events: EventData[] }) {
         </div>
       ) : (
         <div className="pz-plan-list" style={{ display: "grid", gap: 12 }}>
-          {dayEvents
+          {[...dayEvents]
             .sort((a, b) => {
               // events starting today first (by showtime), then ongoing multi-day events
               const aStarts = isSameDay(startOfDay(new Date(a.startDate)), selectedDay) ? 0 : 1;

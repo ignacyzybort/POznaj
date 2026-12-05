@@ -4,7 +4,7 @@ import "leaflet/dist/leaflet.css";
 import { MapContainer, TileLayer, Marker, Popup, GeoJSON, useMap } from "react-leaflet";
 import L from "leaflet";
 import { useEffect, useRef, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { BackIcon } from "@/components/icons";
 import type { EventData } from "@/lib/data";
 import { categoryColors } from "@/lib/data";
@@ -157,7 +157,6 @@ export default function DistrictMap({
   onBack: () => void;
 }) {
   const geoRef = useRef<L.GeoJSON | null>(null);
-  const router = useRouter();
   const { theme } = useTheme();
 
   const handleSelect = (id: string) => { onSelect(id); };
@@ -286,9 +285,9 @@ export default function DistrictMap({
             return (
               <Marker key={ev.id} position={[cluster.lat, cluster.lon]} icon={createCategoryMarker(ev.category, 0)}>
                 <Popup>
-                  <div onClick={() => router.push(`/event/${ev.id}`)} style={{ fontWeight: 700, fontSize: "var(--text-sm)", color: "var(--ink)", cursor: "pointer", textDecoration: "none" }}>
+                  <Link href={`/event/${ev.id}`} style={{ display: "block", fontWeight: 700, fontSize: "var(--text-sm)", color: "var(--ink)", textDecoration: "none" }}>
                     {ev.title}
-                  </div>
+                  </Link>
                   <div style={{ fontSize: "var(--text-xs)", color: "var(--ink-3)", marginTop: 2 }}>
                     {ev.placeName} · {ev.time ?? ""}
                   </div>
@@ -308,10 +307,10 @@ export default function DistrictMap({
                 <div style={{ padding: 4, maxHeight: 200, overflowY: "auto" }}>
                   <div style={{ fontWeight: 700, fontSize: "var(--text-sm)", marginBottom: 6, position: "sticky", top: 0, background: "var(--bg-elev)", paddingBottom: 4 }}>{cluster.events.length} wydarzeń</div>
                   {cluster.events.map((ev) => (
-                    <div key={ev.id} onClick={() => router.push(`/event/${ev.id}`)} style={{ padding: "6px 0", borderTop: "0.5px solid var(--line)", cursor: "pointer", fontSize: 13, fontWeight: 600 }}>
+                    <Link key={ev.id} href={`/event/${ev.id}`} style={{ display: "block", padding: "6px 0", borderTop: "0.5px solid var(--line)", color: "inherit", textDecoration: "none", fontSize: 13, fontWeight: 600 }}>
                       {ev.title}
-                      <div style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 1 }}>{ev.time ?? ""} · {ev.category}</div>
-                    </div>
+                      <span style={{ display: "block", fontSize: 11, color: "var(--ink-3)", marginTop: 1 }}>{ev.time ?? ""} · {ev.category}</span>
+                    </Link>
                   ))}
                 </div>
               </Popup>
@@ -337,16 +336,14 @@ export default function DistrictMap({
           zIndex: 1000, padding: "14px 18px calc(90px + var(--safe-b))",
           background: "linear-gradient(180deg, transparent, var(--bg) 25%)",
         }}>
-          <div style={{ display: "flex", gap: 12, overflowX: "auto", paddingRight: 36, touchAction: "pan-x", WebkitOverflowScrolling: "touch" }}>
+          <div className="pz-scroll-x" style={{ display: "flex", gap: 12, paddingRight: 36, touchAction: "pan-x", WebkitOverflowScrolling: "touch" }}>
             {filteredEvents.map((ev) => (
-              <div
+              <Link
                 key={ev.id}
-                onClick={() => router.push(`/event/${ev.id}`)}
-                role="button" tabIndex={0}
-                onKeyDown={(e) => { if (e.key === "Enter") { router.push(`/event/${ev.id}`); } }}
+                href={`/event/${ev.id}`}
                 style={{
                   flex: "0 0 172px", borderRadius: 18, overflow: "hidden",
-                  position: "relative", height: 120, cursor: "pointer",
+                  position: "relative", height: 120, color: "inherit", textDecoration: "none",
                   boxShadow: "var(--shadow-md)",
                   transition: "transform 0.2s var(--ease-out-quart)",
                 }}
@@ -360,7 +357,7 @@ export default function DistrictMap({
                   <p style={{ margin: 0, fontSize: 11, fontWeight: 700, color: "white", lineHeight: 1.15, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{ev.title}</p>
                   <p style={{ margin: "2px 0 0", fontSize: 10, color: "rgba(255,255,255,0.75)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{ev.time ?? relWhen(ev.startDate, ev.endDate)} · {ev.placeName}</p>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>

@@ -149,15 +149,24 @@ export async function GET() {
     return NextResponse.json({ user: null });
   }
 
+  // Only the fields the clients actually read. Returning the full Prisma row
+  // leaked e-mail, verification state and internal counters to the browser.
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    include: {
-      _count: {
-        select: {
-          attendance: true,
-          sentFriendships: true,
-        },
-      },
+    select: {
+      id: true,
+      name: true,
+      handle: true,
+      bio: true,
+      district: true,
+      image: true,
+      coverImage: true,
+      createdAt: true,
+      onboardedAt: true,
+      reminderMinutes: true,
+      emailReminders: true,
+      preferredCategories: true,
+      preferredVibes: true,
     },
   });
 

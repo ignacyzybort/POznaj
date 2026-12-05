@@ -6,7 +6,7 @@ import { getVenueLabel, getVenueSearch } from "@/lib/slug";
 function slugToLabel(slug: string): string {
   return slug
     .replace(/-/g, " ")
-    .replace(/\b\w{1}/g, (c) => c.toUpperCase());
+    .replace(/(^|[\s-])(\p{L})/gu, (_, sep: string, char: string) => sep + char.toUpperCase());
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

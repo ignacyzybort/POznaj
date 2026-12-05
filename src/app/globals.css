@@ -272,6 +272,14 @@ button:not(:disabled):active,
 .pz-scroll::-webkit-scrollbar-thumb { background: var(--ink-5); border-radius: 99px; }
 .pz-scroll::-webkit-scrollbar-thumb:hover { background: var(--ink-4); }
 
+/* Horizontal chip rails: scrollable without a visible scrollbar line. */
+.pz-scroll-x {
+  overflow-x: auto; overflow-y: hidden;
+  -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.pz-scroll-x::-webkit-scrollbar { display: none; }
+
 /* Shared pills */
 .pz-pill {
   display: inline-flex; align-items: center; gap: 6px;
