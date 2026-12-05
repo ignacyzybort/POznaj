@@ -7,16 +7,17 @@ const withSerwist = withSerwistInit({
   disable: process.env.NODE_ENV !== "production",
 });
 
-// Report-only first: Next.js injects inline bootstrap scripts, and the map,
-// posters and analytics all need a pass before this can be enforced.
-// Once the reports are clean, rename the header to Content-Security-Policy.
+// Enforced since 2026-12-05: report-only was clean across /, /plan, /mapa,
+// event, venue, login and legal pages. `unsafe-inline` is still needed for
+// Next's bootstrap scripts; `unsafe-eval` is not, so it stays out.
 const csp = [
   "default-src 'self'",
   "base-uri 'self'",
   "object-src 'none'",
   "frame-ancestors 'none'",
+  "frame-src 'none'",
   "form-action 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com",
+  "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
@@ -38,7 +39,7 @@ const securityHeaders = [
     key: "Strict-Transport-Security",
     value: "max-age=63072000; includeSubDomains; preload",
   },
-  { key: "Content-Security-Policy-Report-Only", value: csp },
+  { key: "Content-Security-Policy", value: csp },
 ];
 
 const nextConfig: NextConfig = {
