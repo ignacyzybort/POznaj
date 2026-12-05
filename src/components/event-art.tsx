@@ -27,14 +27,30 @@ const CATEGORY_LABEL: Record<string, string> = {
   Jedzenie: "Jedzenie", Inne: "Inne",
 };
 
+// TMDB serves the same poster at several widths. The scraped URL is w300,
+// which is soft on retina cards and very soft in the 340px-tall detail hero,
+// so offer the larger renditions to the browser instead of shipping one size.
+const TMDB_PREFIX = "https://image.tmdb.org/t/p/";
+function tmdbSrcSet(url: string): string | undefined {
+  if (!url.startsWith(TMDB_PREFIX)) return undefined;
+  const rest = url.slice(TMDB_PREFIX.length);
+  const slash = rest.indexOf("/");
+  if (slash < 0) return undefined;
+  const path = rest.slice(slash + 1);
+  return [300, 500, 780]
+    .map((w) => `${TMDB_PREFIX}w${w}/${path} ${w}w`)
+    .join(", ");
+}
+
 export default function EventArt({
-  event, height = 180, style = "collage", forceArt = false, className = "",
+  event, height = 180, style = "collage", forceArt = false, className = "", sizes = "(max-width: 420px) 100vw, 420px",
 }: {
   event: Pick<EventData, "id" | "category" | "title" | "time" | "imageUrl">;
   height?: number;
   style?: Style;
   forceArt?: boolean;
   className?: string;
+  sizes?: string;
 }) {
   const [imgFailed, setImgFailed] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
@@ -44,10 +60,11 @@ export default function EventArt({
       <div className={`pz-art ${className}`} style={{ height, background: "var(--bg-soft)" }}>
         <img
           src={event.imageUrl}
+          srcSet={tmdbSrcSet(event.imageUrl)}
           alt={`Zdjęcie wydarzenia: ${event.title}`}
           loading="lazy"
           decoding="async"
-          sizes="(max-width: 420px) 100vw, 420px"
+          sizes={sizes}
           width={420}
           height={Math.round(420 * (height / (height > 200 ? 16 : 9)))}
           className={`pz-img-reveal${imgLoaded ? ' loaded' : ''}`}

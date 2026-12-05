@@ -167,7 +167,7 @@ export default function EventDetailClient({
         </div>
 
         <div className="pz-detail-hero">
-          <EventArt event={event} height={340} style="collage" />
+          <EventArt event={event} height={340} style="collage" sizes="(min-width: 1180px) 1180px, 100vw" />
         </div>
 
         <div className="pz-detail-glow" style={{ position: "absolute", top: "min(300px, 40dvh)", left: 0, right: 0, height: 200, pointerEvents: "none", zIndex: 1, "--glow-color": `var(--c-${event.category.toLowerCase()})`, opacity: glowVisible ? 1 : 0, transition: "opacity 0.6s" } as React.CSSProperties} />
@@ -211,7 +211,7 @@ export default function EventDetailClient({
               {similar.map((ev) => (
                 <TiltCard key={ev.id}>
                   <a href={`/event/${ev.id}`} onClick={(e) => { e.preventDefault(); router.push(`/event/${ev.id}`); }} style={{ flex: "0 0 200px", borderRadius: 22, overflow: "hidden", textDecoration: "none", color: "inherit", position: "relative", height: 200, boxShadow: "var(--shadow-sm)", display: "block" }}>
-                  <EventArt event={ev} height={200} />
+                  <EventArt event={ev} height={200} sizes="200px" />
                   <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, transparent 40%, rgba(20,19,15,0.85) 100%)" }}>
                     <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: 12 }}>
                       <p style={{ margin: 0, fontSize: 13, fontWeight: 700, lineHeight: 1.15, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", color: "white" }}>{ev.title}</p>
