@@ -1,7 +1,9 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import { cache } from "react";
 import { prisma } from "@/lib/prisma";
+import { SITE_URL } from "@/lib/site";
 import VenueClient from "./venue-client";
-import { getVenueLabel, getVenueSearch } from "@/lib/slug";
+import { getVenueLabel, getVenueSearch, venuePath } from "@/lib/slug";
 
 function slugToLabel(slug: string): string {
   return slug
@@ -9,14 +11,9 @@ function slugToLabel(slug: string): string {
     .replace(/(^|[\s-])(\p{L})/gu, (_, sep: string, char: string) => sep + char.toUpperCase());
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const { slug } = await params;
-  const label = getVenueLabel(slug) ?? slugToLabel(slug);
-  return { title: `${label} | POznaj`, description: `Nadchodzace wydarzenia w ${label}, Poznan` };
-}
-
-export default async function VenuePage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+// Shared by generateMetadata and the page so a venue costs one query per
+// request instead of two.
+const getVenueEvents = cache(async (slug: string) => {
   const search = getVenueSearch(slug);
 
   const query = (where: Record<string, unknown>) =>
@@ -50,6 +47,90 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
     }
   }
 
+  return events;
+});
+
+type VenueEvents = Awaited<ReturnType<typeof getVenueEvents>>;
+
+function venueLabel(slug: string, events: VenueEvents): string {
+  return events[0]?.placeName ?? getVenueLabel(slug) ?? slugToLabel(slug);
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const events = await getVenueEvents(slug);
+  const label = venueLabel(slug, events);
+  const path = venuePath(slug);
+
+  if (events.length === 0) {
+    // Empty venue pages are thin content: keep them crawlable (links still
+    // resolve) but out of the index.
+    return {
+      title: label,
+      description: `Brak nadchodzących wydarzeń w ${label} w Poznaniu.`,
+      alternates: { canonical: path },
+      robots: { index: false, follow: true },
+    };
+  }
+
+  const categories = [...new Set(events.map((e) => e.category))];
+  const description =
+    `${label} w Poznaniu — nadchodzące wydarzenia: ${categories.slice(0, 3).join(", ")}. ` +
+    "Sprawdź terminy, godziny i szczegóły.";
+  const shortDescription = description.slice(0, 158);
+
+  return {
+    title: label,
+    description: shortDescription,
+    alternates: { canonical: path },
+    openGraph: { type: "website", title: label, description: shortDescription, url: path },
+    twitter: { card: "summary_large_image", title: label, description: shortDescription },
+  };
+}
+
+function venueJsonLd(slug: string, label: string, events: VenueEvents) {
+  const first = events[0];
+  const path = venuePath(slug);
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Place",
+    name: label,
+    url: `${SITE_URL}${path}`,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: first?.address ?? undefined,
+      addressLocality: "Poznań",
+      addressRegion: "Wielkopolskie",
+      addressCountry: "PL",
+    },
+    geo:
+      first?.coordsX != null && first.coordsY != null
+        ? {
+            "@type": "GeoCoordinates",
+            latitude: first.coordsX,
+            longitude: first.coordsY,
+          }
+        : undefined,
+    event: events.slice(0, 12).map((e) => ({
+      "@type": "Event",
+      name: e.title,
+      startDate: e.startDate.toISOString(),
+      endDate: e.endDate.toISOString(),
+      url: `${SITE_URL}/event/${e.id}`,
+      image: e.imageUrl ?? undefined,
+    })),
+  };
+}
+
+export default async function VenuePage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const events = await getVenueEvents(slug);
+
   const serialized = events.map((e) => ({
     id: e.id,
     title: e.title,
@@ -75,7 +156,22 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
 
   const districts = [...new Set(events.map((e) => e.district).filter(Boolean))];
   const categories = [...new Set(events.map((e) => e.category))];
-  const label = events[0]?.placeName ?? getVenueLabel(slug) ?? slugToLabel(slug);
+  const label = venueLabel(slug, events);
+  const jsonLd = venueJsonLd(slug, label, events);
 
-  return <VenueClient label={label} events={serialized} districts={districts} categories={categories} />;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
+      <VenueClient
+        label={label}
+        events={serialized}
+        districts={districts}
+        categories={categories}
+        truncated={events.length >= 100}
+      />
+    </>
+  );
 }

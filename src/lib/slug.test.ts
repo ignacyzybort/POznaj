@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getVenueLabel, getVenueSearch, getVenueSlug } from "./slug";
+import { getVenueLabel, getVenueSearch, getVenueSlug, venuePath } from "./slug";
 
 test("exact venue overrides survive the slug round-trip", () => {
   const name = "Cinema City Poznań - Kinepolis";
@@ -28,4 +28,10 @@ test("unknown venues fall back to a readable slug and search phrase", () => {
 test("diacritics in slugs are decoded before lookup", () => {
   const encoded = encodeURIComponent("cinema-city-poznań-kinepolis");
   assert.equal(getVenueSearch(encoded), "cinema city poznań - kinepolis");
+});
+
+test("venuePath does not double-encode an already encoded param", () => {
+  const encoded = encodeURIComponent("cinema-city-poznań-kinepolis");
+  assert.equal(venuePath(encoded), `/miejsca/${encoded}`);
+  assert.equal(venuePath("cinema-city-poznań-kinepolis"), `/miejsca/${encoded}`);
 });

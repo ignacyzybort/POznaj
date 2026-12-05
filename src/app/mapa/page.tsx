@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import { getMapEvents } from "@/lib/events-server";
 import { PL_DAY_FULL, fmtFullDate } from "@/lib/date";
 import MapaClient from "./mapa-client";
+
+export const metadata: Metadata = {
+  title: "Mapa wydarzeń",
+  description:
+    "Wydarzenia w Poznaniu na mapie — znajdź koncert, wystawę czy warsztaty blisko siebie, dzielnica po dzielnicy.",
+  alternates: { canonical: "/mapa" },
+};
 
 export const dynamic = "force-dynamic";
 

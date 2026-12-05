@@ -125,6 +125,13 @@ export function getVenueSearch(slug: string): string {
   return SLUG_TO_SEARCH[decoded] ?? decoded.replace(/-/g, " ").trim();
 }
 
+// Canonical path for a venue slug. Dynamic params arrive percent-encoded, so
+// decode first — otherwise diacritics get double-encoded and the canonical no
+// longer matches the sitemap entry.
+export function venuePath(slug: string): string {
+  return `/miejsca/${encodeURIComponent(decodeSlugParam(slug))}`;
+}
+
 export function getVenueLabel(slug: string): string | null {
   const name = SLUG_TO_SEARCH[decodeSlugParam(slug)];
   if (!name) return null;
