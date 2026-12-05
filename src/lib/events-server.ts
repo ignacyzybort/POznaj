@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import type { EventData, PlanEvent } from "@/lib/data";
 
@@ -6,11 +7,15 @@ export type EventQueryOpts = {
   sort?: "date" | "score";
 };
 
+// Public lists change only when the scraper runs, so a short cross-request
+// cache keeps repeat views off Neon without making the feed feel stale.
+const LIST_CACHE = { revalidate: 60, tags: ["events"] };
+
 // The 14-day calendar only ever shows this window. Events starting after it
 // would be serialized into the RSC payload and never rendered.
 const PLAN_HORIZON_DAYS = 15;
 
-export async function getPlanEvents(): Promise<PlanEvent[]> {
+export const getPlanEvents = unstable_cache(async (): Promise<PlanEvent[]> => {
   const now = new Date();
   const horizon = new Date(now.getTime() + PLAN_HORIZON_DAYS * 24 * 60 * 60 * 1000);
 
@@ -45,9 +50,9 @@ export async function getPlanEvents(): Promise<PlanEvent[]> {
     category: e.category,
     score: e.score,
   }));
-}
+}, ["plan-events"], LIST_CACHE);
 
-export async function getMapEvents(): Promise<EventData[]> {
+export const getMapEvents = unstable_cache(async (): Promise<EventData[]> => {
   const events = await prisma.event.findMany({
     where: {
       endDate: { gte: new Date() },
@@ -97,9 +102,9 @@ export async function getMapEvents(): Promise<EventData[]> {
     coordsX: e.coordsX ?? undefined,
     coordsY: e.coordsY ?? undefined,
   }));
-}
+}, ["map-events"], LIST_CACHE);
 
-export async function getEvents(opts: EventQueryOpts = {}): Promise<EventData[]> {
+export const getEvents = unstable_cache(async (opts: EventQueryOpts = {}): Promise<EventData[]> => {
   const limit = Math.min(Math.max(opts.limit ?? 100, 1), 500);
   const orderBy =
     opts.sort === "score"
@@ -134,4 +139,4 @@ export async function getEvents(opts: EventQueryOpts = {}): Promise<EventData[]>
     coordsX: e.coordsX ?? undefined,
     coordsY: e.coordsY ?? undefined,
   }));
-}
+}, ["events"], LIST_CACHE);
