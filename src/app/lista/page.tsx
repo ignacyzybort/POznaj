@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import ListaClient from "./lista-client";
+
+export const metadata: Metadata = {
+  title: "Twoja lista",
+  robots: { index: false, follow: false },
+};
 
 export default async function ListaPage() {
   const session = await auth();

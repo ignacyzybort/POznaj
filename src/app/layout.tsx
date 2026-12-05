@@ -7,13 +7,32 @@ import ThemeProvider from "@/components/theme-provider";
 import TabBar from "@/components/tab-bar";
 import PageTransition from "@/components/page-transition";
 import OnboardingGate from "@/components/onboarding-gate";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "POznaj — Nudisz się? Nie dziś.",
-  description: "Wydarzenia w Poznaniu, które warto przeżyć. Nie śmietnik — kuratorowane.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "POznaj — Nudisz się? Nie dziś.",
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
   manifest: "/manifest.json",
-  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "POznaj" },
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: SITE_NAME },
+  openGraph: {
+    type: "website",
+    locale: "pl_PL",
+    siteName: SITE_NAME,
+    url: "/",
+    title: "POznaj — Nudisz się? Nie dziś.",
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "POznaj — Nudisz się? Nie dziś.",
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

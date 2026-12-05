@@ -82,5 +82,11 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/api/:path*"],
+  // Run on pages as well as API routes so the CSRF cookie exists before the
+  // first mutation. Previously it was only set on /api/* responses, which
+  // meant a direct visit to /lista or /settings could not delete or save
+  // anything until some unrelated API GET happened to run.
+  matcher: [
+    "/((?!_next/static|_next/image|_vercel|favicon.ico|icon.svg|icons/|fonts/|sw.js|manifest.json|robots.txt|sitemap.xml).*)",
+  ],
 };

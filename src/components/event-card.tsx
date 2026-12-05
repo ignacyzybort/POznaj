@@ -11,10 +11,9 @@ import { PinIcon, BookmarkIcon } from "@/components/icons";
 import { getVenueSlug } from "@/lib/slug";
 
 export default function EventCard({
-  event, onOpen, onSave, saved, savedSlots, dense = false, cardStyle = "typographic", className = "",
+  event, onSave, saved, savedSlots, dense = false, cardStyle = "typographic", className = "",
 }: {
   event: EventData;
-  onOpen?: () => void;
   onSave?: (timeSlot?: string) => void;
   saved?: boolean;
   savedSlots?: string[];
@@ -34,7 +33,10 @@ export default function EventCard({
   };
 
   return (
-    <div onClick={onOpen} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen?.(); } }} className={`pz-card pz-card-lift ${className}`} style={{ cursor: "pointer", height: "100%", display: "flex", flexDirection: "column" }}>
+    <article className={`pz-card pz-card-lift ${className}`} style={{ position: "relative", cursor: "pointer", height: "100%", display: "flex", flexDirection: "column" }}>
+      {/* One real link makes the whole card crawlable and keyboard-operable.
+          Interactive children below sit above it with z-index 2. */}
+      <Link href={`/event/${event.id}`} aria-label={event.title} className="pz-card-link" />
       <div style={{ pointerEvents: "none" }}>
         <EventArt event={event} height={dense ? 132 : 170} style={cardStyle} />
       </div>
@@ -63,7 +65,7 @@ export default function EventCard({
                 <button key={t} className="pz-chip pz-chip-spring" aria-pressed={isSlotSaved}
                         data-active={isSlotSaved ? "true" : undefined}
                         onClick={(e) => { e.stopPropagation(); onSave?.(t); }}
-                        style={{ fontSize: 11, padding: "3px 8px", border: 0, cursor: "pointer" }}>
+                        style={{ position: "relative", zIndex: 2, fontSize: 11, padding: "3px 8px", border: 0, cursor: "pointer" }}>
                   {t}{isSlotSaved ? " ✓" : ""}
                 </button>
               );
@@ -75,7 +77,7 @@ export default function EventCard({
 
         <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8, color: "var(--ink-3)", fontSize: 13, minWidth: 0 }}>
           <span style={{ width: 14, height: 14, flexShrink: 0 }}><PinIcon size={14} /></span>
-          <Link href={`/miejsca/${getVenueSlug(event.placeName)}`} onClick={(e) => e.stopPropagation()} style={{ fontWeight: 500, color: "inherit", textDecoration: "none", minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          <Link href={`/miejsca/${getVenueSlug(event.placeName)}`} onClick={(e) => e.stopPropagation()} style={{ position: "relative", zIndex: 2, fontWeight: 500, color: "inherit", textDecoration: "none", minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {event.placeName}
           </Link>
           <span style={{ opacity: 0.5, flexShrink: 0 }}>·</span>
@@ -92,6 +94,7 @@ export default function EventCard({
             )}
           </div>
           <button onClick={(e) => { e.stopPropagation(); pop(); onSave?.(); }} aria-label="Zapisz" className={bouncing ? "pz-bookmark-bounce" : ""} style={{
+            position: "relative", zIndex: 2,
             border: 0, background: "transparent", color: saved ? "var(--ink)" : "var(--ink-4)",
             cursor: "pointer", padding: 0, display: "inline-flex", width: 44, height: 44, alignItems: "center", justifyContent: "center",
           }}>
@@ -99,6 +102,6 @@ export default function EventCard({
           </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 }

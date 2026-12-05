@@ -3,6 +3,7 @@
 import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { BackIcon } from "@/components/icons";
 
 export default function LoginPage() {
@@ -125,6 +126,10 @@ export default function LoginPage() {
         <p style={{ fontSize: 12, color: "var(--ink-4)", margin: 0 }}>
           Szybkie logowanie, bez haseł.
         </p>
+        <div style={{ display: "flex", justifyContent: "center", gap: 14, marginTop: 10, fontSize: 11 }}>
+          <Link href="/privacy" style={{ color: "var(--ink-4)", textDecoration: "none" }}>Prywatność</Link>
+          <Link href="/terms" style={{ color: "var(--ink-4)", textDecoration: "none" }}>Regulamin</Link>
+        </div>
       </div>
     </div>
   );

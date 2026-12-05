@@ -539,6 +539,43 @@ button:not(:disabled):active,
 }
 .pz-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
 .pz-card:active { transform: scale(0.985) translateY(0); box-shadow: var(--shadow-sm); }
+/* Full-card link: keeps the card crawlable without nesting controls. */
+.pz-card-link {
+  position: absolute; inset: 0; z-index: 1;
+  border-radius: inherit;
+}
+.pz-card-link:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -3px;
+  border-radius: inherit;
+}
+
+/* Legal pages */
+.pz-legal { max-width: 760px; }
+.pz-legal h2 {
+  margin: 32px 0 10px;
+  font-family: var(--font-serif);
+  font-size: var(--text-2xl);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.pz-legal p,
+.pz-legal li {
+  margin: 0 0 12px;
+  color: var(--ink-2);
+  font-size: var(--text-base);
+  line-height: 1.7;
+}
+.pz-legal ul { margin: 0 0 16px; padding-left: 20px; }
+.pz-legal li { margin-bottom: 6px; }
+.pz-legal a {
+  color: var(--sage);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.pz-legal strong { color: var(--ink); }
 
 /* Segmented control */
 .pz-seg {

@@ -738,7 +738,11 @@ export default function ProfilClient({ initial }: { initial: InitialProfile }) {
           {/* Sign out */}
           <footer style={{ marginTop: 40, paddingTop: 24, borderTop: "1px solid var(--line-2)" }}>
             <button onClick={() => signOut()} className="pz-btn ghost" style={{ width: "100%", height: 50 }}>Wyloguj się</button>
-            <div className="pz-eyebrow" style={{ textAlign: "center", marginTop: 16 }}>
+            <div style={{ display: "flex", justifyContent: "center", gap: 16, marginTop: 14, fontSize: 12 }}>
+              <Link href="/privacy" style={{ color: "var(--ink-4)", textDecoration: "none" }}>Prywatność</Link>
+              <Link href="/terms" style={{ color: "var(--ink-4)", textDecoration: "none" }}>Regulamin</Link>
+            </div>
+            <div className="pz-eyebrow" style={{ textAlign: "center", marginTop: 14 }}>
               poznaj. · Poznań {currentYear}
             </div>
           </footer>

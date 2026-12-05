@@ -416,7 +416,6 @@ export default function HomeClient({
               <TiltCard key={ev.id} maxTilt={4}>
                 <div style={{ '--i': Math.min(i, 8), height: "100%" } as React.CSSProperties}>
                    <EventCard event={ev}
-                              onOpen={() => openEvent(ev)}
                               onSave={(ts) => toggleSave(ev.id, ts)}
                               saved={savedIds.includes(ev.id)}
                               savedSlots={[...(savedSlots[ev.id] ?? [])]}

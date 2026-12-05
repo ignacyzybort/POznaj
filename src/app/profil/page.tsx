@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Profil",
+  robots: { index: false, follow: false },
+};
 import { CHALLENGES, getResetDate } from "@/lib/challenges";
 import ProfilClient, { type InitialProfile } from "./profil-client";
 

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import EventCard from "@/components/event-card";
 import { BackIcon, PinIcon } from "@/components/icons";
 import type { EventData } from "@/lib/data";
@@ -14,7 +13,6 @@ export default function VenueClient({
   districts: string[];
   categories: string[];
 }) {
-  const router = useRouter();
   const goingTotal = events.reduce((sum, e) => sum + (e.going ?? 0), 0);
 
   return (
@@ -48,7 +46,7 @@ export default function VenueClient({
 
       {events.length > 0 ? (
         <div style={{ padding: "0 16px", display: "flex", flexDirection: "column", gap: 12 }}>
-          {events.map((e) => <EventCard key={e.id} event={e} onOpen={() => router.push(`/event/${e.id}`)} />)}
+          {events.map((e) => <EventCard key={e.id} event={e} />)}
         </div>
       ) : (
         <div style={{ padding: "0 18px", textAlign: "center", color: "var(--ink-3)", marginTop: 80 }}>
