@@ -3,8 +3,15 @@ import { prisma } from "@/lib/prisma";
 import { Prisma, District, Category, Vibe } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { getRecommendations } from "@/lib/recommendations";
+import { diversifyFeed, displayTitle } from "@/lib/feed";
 import { districts as districtOptions } from "@/lib/data";
-import { warsawToUtc } from "@/lib/warsaw-time";
+import {
+  lastShowtimePassed,
+  timeTokens,
+  warsawDayKey,
+  warsawNowMinutes,
+  warsawToUtc,
+} from "@/lib/warsaw-time";
 
 const SEARCH_MAX = 100;
 const PL_TZ = "Europe/Warsaw";
@@ -12,18 +19,6 @@ const PL_TZ = "Europe/Warsaw";
 function warsawWeekday(date: Date): number {
   const short = new Intl.DateTimeFormat("en-US", { timeZone: PL_TZ, weekday: "short" }).format(date);
   return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(short);
-}
-
-function parseTimeTokens(time: string | null | undefined): number[] {
-  if (!time) return [];
-  const tokens: number[] = [];
-  for (const raw of time.split(",")) {
-    const match = raw.trim().match(/^(\d{1,2})[:.](\d{2})/);
-    if (!match) continue;
-    const minutes = Number(match[1]) * 60 + Number(match[2]);
-    if (minutes >= 0 && minutes < 24 * 60) tokens.push(minutes);
-  }
-  return tokens;
 }
 
 function parsePriceNumbers(price: string | null | undefined): number[] {
@@ -162,6 +157,8 @@ export async function GET(request: NextRequest) {
 
     const where: Prisma.EventWhereInput = {
       endDate: { gte: new Date() },
+      // Withdrawn events stay in the DB until the next scrape; never ship them.
+      NOT: { title: { startsWith: "ODWOŁAN" } },
     };
 
     if (districts.length > 0) {
@@ -232,27 +229,21 @@ export async function GET(request: NextRequest) {
 
     const candidates = await prisma.event.findMany({
       where,
-      select: { id: true, title: true, description: true, price: true, time: true, startDate: true },
+      select: { id: true, title: true, description: true, price: true, time: true, startDate: true, category: true },
       orderBy,
+      take: 500,
     });
 
-    const nowParts = new Intl.DateTimeFormat("en-GB", {
-      timeZone: PL_TZ,
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    }).format(new Date()).split(":");
-    const nowMinutes = Number(nowParts[0]) * 60 + Number(nowParts[1] ?? 0);
-    const todayStr = new Intl.DateTimeFormat("en-CA", { timeZone: PL_TZ }).format(new Date());
-
-    const isToday = (date: Date) =>
-      new Intl.DateTimeFormat("en-CA", { timeZone: PL_TZ }).format(date) === todayStr;
+    const now = new Date();
+    const nowMinutes = warsawNowMinutes(now);
+    const todayKey = warsawDayKey(now);
+    const isToday = (date: Date) => warsawDayKey(date) === todayKey;
 
     const filtered = candidates.filter((event) => {
-      const slots = parseTimeTokens(event.time);
+      const slots = timeTokens(event.time);
 
       // Today's events whose showtimes have all passed are not bookable anymore.
-      if (slots.length > 0 && isToday(event.startDate) && !slots.some((m) => m > nowMinutes)) {
+      if (lastShowtimePassed(event.startDate, event.time, now)) {
         return false;
       }
 
@@ -270,8 +261,12 @@ export async function GET(request: NextRequest) {
       return true;
     });
 
-    const total = filtered.length;
-    const pageIds = filtered.slice(offset, offset + limit).map((e) => e.id);
+    // Score ties are everywhere (most rows sit at 60), so a plain sort would
+    // hand back a solid cinema page. Interleave categories before slicing so
+    // every page of the infinite scroll keeps the city-guide feel.
+    const ranked = sort === "score" ? diversifyFeed(filtered) : filtered;
+    const total = ranked.length;
+    const pageIds = ranked.slice(offset, offset + limit).map((e) => e.id);
 
     const pageEvents = pageIds.length
       ? await prisma.event.findMany({
@@ -323,7 +318,7 @@ export async function GET(request: NextRequest) {
 
     const serialized = events.map((e) => ({
       id: e.id,
-      title: e.title,
+      title: displayTitle(e.title),
       description: e.description,
       imageUrl: e.imageUrl,
       sourceUrl: e.sourceUrl,
@@ -353,20 +348,24 @@ export async function GET(request: NextRequest) {
       category: string;
       score: number;
       startDate: string;
+      endDate: string;
+      time?: string;
       imageUrl: string | null;
     };
     let recommended: RecommendedEvent[] | null = null;
     if (searchParams.get("recommended") === "true") {
       if (currentUserId) {
-        const recs = await getRecommendations(currentUserId, 5);
+        const recs = await getRecommendations(currentUserId, 8);
         recommended = recs.map((e) => ({
           id: e.id,
-          title: e.title,
+          title: displayTitle(e.title),
           placeName: e.placeName,
           district: e.district,
           category: e.category,
           score: e.recommendationScore,
           startDate: e.startDate.toISOString(),
+          endDate: e.endDate.toISOString(),
+          time: e.time ?? undefined,
           imageUrl: e.imageUrl,
         }));
       }

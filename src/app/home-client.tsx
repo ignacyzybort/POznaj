@@ -3,10 +3,11 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { EventData } from "@/lib/data";
-import { PL_DAY_FULL, fmtFullDate, relWhen } from "@/lib/date";
+import { EventData, HomeRails } from "@/lib/data";
+import { PL_DAY_FULL, fmtFullDate } from "@/lib/date";
+import { diversifyFeed, pickFeatured } from "@/lib/feed";
 import EventCard from "@/components/event-card";
-import EventArt from "@/components/event-art";
+import ThemeRail from "@/components/theme-rail";
 import SurpriseModal from "@/components/surprise-modal";
 import TonightHero from "@/components/tonight-hero";
 import NearbyNow from "@/components/nearby-now";
@@ -18,17 +19,18 @@ import Portal from "@/components/portal";
 import EmptyState from "@/components/empty-state";
 import TiltCard from "@/components/tilt-card";
 import { SearchIcon, FilterIcon, ShuffleIcon } from "@/components/icons";
-import { categoryGradient } from "@/lib/visuals";
 import { getCsrfToken } from "@/lib/csrf";
 
 export default function HomeClient({
   initialEvents,
   initialTotal,
+  initialRails,
   initialSavedIds = [],
   initialSavedSlots = {},
 }: {
   initialEvents: EventData[];
   initialTotal: number;
+  initialRails: HomeRails;
   initialSavedIds?: string[];
   initialSavedSlots?: Record<string, string[]>;
 }) {
@@ -199,10 +201,17 @@ export default function HomeClient({
   const forYou = useMemo(
     () => {
       if (recommended && recommended.length > 0) return recommended as EventData[];
-      return [...events].sort((a, b) => b.score - a.score).slice(0, 5);
+      // Score ties are common, so "top 5 by score" used to be five shows from
+      // the same category. Featured picks are what is on today, diversified.
+      return pickFeatured(events, today, 5);
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [events, recommended],
   );
+
+  // The API already diversifies score-sorted pages; re-running it here keeps
+  // the order stable after client-side fetches and guarantees no category run.
+  const feedEvents = useMemo(() => diversifyFeed(events), [events]);
 
   const activeCount = activeFilters.category.length + activeFilters.district.length + activeFilters.vibe.length;
   const cleanHome = !quick && !search && activeCount === 0 && !budget && !outdoorOn;
@@ -353,42 +362,8 @@ export default function HomeClient({
         </div>
       )}
 
-      {cleanHome && forYou.length > 0 && (
-        <div style={{ padding: "12px 0 6px" }}>
-          <div style={{ padding: "0 18px", display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 10 }}>
-            <h2 className="pz-display pz-section-head" style={{ margin: 0, fontSize: 26, letterSpacing: "-0.03em", lineHeight: 1 }}>Polecane dla Ciebie</h2>
-          </div>
-          <div style={{ display: "flex", gap: 14, padding: "0 18px 14px", overflowX: "auto", scrollSnapType: "x mandatory" }}>
-            {forYou.map((ev) => (
-              <TiltCard key={ev.id}>
-                <div
-                onClick={() => openEvent(ev)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEvent(ev); } }}
-                style={{
-                  width: "min(312px, 85vw)", flexShrink: 0, borderRadius: 22, overflow: "hidden",
-                  position: "relative", height: "min(200px, 52vw)", cursor: "pointer",
-                  transition: "transform 0.2s var(--ease-out-quart), box-shadow 0.2s var(--ease-out-quart)",
-                  boxShadow: "var(--shadow-sm)", scrollSnapAlign: "start",
-                }}
-                className="pz-section-reveal"
-              >
-                <EventArt event={ev} height={200} forceArt={!ev.imageUrl} />
-                <div style={{
-                  position: "absolute", inset: 0,
-                  background: categoryGradient(),
-                }}>
-                  <div style={{ position: "absolute", left: 12, bottom: 12, right: 12 }}>
-                    <h3 className="pz-display" style={{ margin: 0, fontSize: 21, fontWeight: 400, letterSpacing: "-0.025em", lineHeight: 1.02, color: "white", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{ev.title}</h3>
-                    <div style={{ fontSize: 12, opacity: 0.85, marginTop: 4, fontWeight: 500, color: "white" }}>{relWhen(ev.startDate, ev.endDate)} · {ev.time ?? "—"}</div>
-                  </div>
-                </div>
-                </div>
-              </TiltCard>
-            ))}
-          </div>
-        </div>
+      {cleanHome && (
+        <ThemeRail rails={initialRails} personal={recommended} now={today} />
       )}
 
       {/* All events */}
@@ -412,7 +387,7 @@ export default function HomeClient({
               <div className="pz-skeleton pz-skeleton-breath" style={{ height: 18, width: "90%" }} />
               <div className="pz-skeleton pz-skeleton-breath" style={{ height: 14, width: "70%" }} />
             </div>
-          )) : events.map((ev, i) => (
+          )) : feedEvents.map((ev, i) => (
               <TiltCard key={ev.id} maxTilt={4}>
                 <div style={{ '--i': Math.min(i, 8), height: "100%" } as React.CSSProperties}>
                    <EventCard event={ev}

@@ -1,4 +1,4 @@
-import { getEvents } from "@/lib/events-server";
+import { getEvents, getHomeRails } from "@/lib/events-server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import HomeClient from "./home-client";
@@ -8,9 +8,15 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const session = await auth();
 
-  const [events, total] = await Promise.all([
-    getEvents({ limit: 50, sort: "score" }),
-    prisma.event.count({ where: { endDate: { gte: new Date() } } }),
+  const [events, total, rails] = await Promise.all([
+    getEvents({ limit: 50, sort: "score", diversify: true }),
+    prisma.event.count({
+      where: {
+        endDate: { gte: new Date() },
+        NOT: { title: { startsWith: "ODWOŁAN" } },
+      },
+    }),
+    getHomeRails(),
   ]);
 
   const ids = events.map((e) => e.id);
@@ -35,6 +41,7 @@ export default async function HomePage() {
     <HomeClient
       initialEvents={events}
       initialTotal={total}
+      initialRails={rails}
       initialSavedIds={initialSavedIds}
       initialSavedSlots={initialSavedSlots}
     />

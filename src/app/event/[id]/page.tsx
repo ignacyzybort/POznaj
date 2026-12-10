@@ -3,6 +3,7 @@ import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { SITE_URL } from "@/lib/site";
+import { displayTitle } from "@/lib/feed";
 import { notFound } from "next/navigation";
 import EventDetailClient, { type InitialEvent } from "./event-detail-client";
 
@@ -17,7 +18,7 @@ const getEvent = cache(async (id: string) =>
 
 function metaDescription(event: { title: string; placeName: string; description: string | null }): string {
   const raw = event.description?.replace(/\s+/g, " ").trim();
-  const fallback = `${event.title} — ${event.placeName}, Poznań. Sprawdź szczegóły, godziny i bilety.`;
+  const fallback = `${displayTitle(event.title)} — ${event.placeName}, Poznań. Sprawdź szczegóły, godziny i bilety.`;
   return (raw || fallback).slice(0, 158);
 }
 
@@ -33,19 +34,20 @@ export async function generateMetadata({
     return { title: "Nie znaleziono wydarzenia", robots: { index: false, follow: false } };
   }
 
+  const title = displayTitle(event.title);
   const description = metaDescription(event);
 
   return {
-    title: event.title,
+    title,
     description,
     alternates: { canonical: `/event/${event.id}` },
     openGraph: {
       type: "article",
-      title: event.title,
+      title,
       description,
       url: `/event/${event.id}`,
     },
-    twitter: { card: "summary_large_image", title: event.title, description },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
@@ -57,7 +59,7 @@ function eventJsonLd(event: Awaited<ReturnType<typeof getEvent>>) {
   return {
     "@context": "https://schema.org",
     "@type": "Event",
-    name: event.title,
+    name: displayTitle(event.title),
     description: event.description ?? undefined,
     startDate: event.startDate.toISOString(),
     endDate: event.endDate.toISOString(),
@@ -126,7 +128,7 @@ export default async function EventDetailPage({
 
   const initial: InitialEvent = {
     id: event.id,
-    title: event.title,
+    title: displayTitle(event.title),
     description: event.description ?? undefined,
     imageUrl: event.imageUrl ?? undefined,
     sourceUrl: event.sourceUrl,
@@ -148,7 +150,7 @@ export default async function EventDetailPage({
 
   const initialSimilar: InitialEvent[] = similarRaw.map((e) => ({
     id: e.id,
-    title: e.title,
+    title: displayTitle(e.title),
     description: e.description ?? undefined,
     imageUrl: e.imageUrl ?? undefined,
     sourceUrl: e.sourceUrl,

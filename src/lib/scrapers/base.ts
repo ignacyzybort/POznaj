@@ -1,6 +1,7 @@
 import { PrismaClient, Prisma, type Category, type District, type Vibe } from "@prisma/client";
 import { pointInDistrict } from "@/lib/geo";
 import { calculateBaseScore } from "@/lib/scoring";
+import { isWithdrawnTitle } from "@/lib/feed";
 import {
   cleanTitle,
   cleanDescription,
@@ -119,6 +120,8 @@ function detectOutdoor(placeName: string, description: string | undefined): bool
 export function sanitizeEvent(ev: ScrapedEvent): ScrapedEvent | null {
   ev.title = cleanTitle(ev.title);
   if (!ev.title) return null;
+  // A withdrawn listing must never be published as an upcoming event.
+  if (isWithdrawnTitle(ev.title)) return null;
 
   ev.description = cleanDescription(ev.description);
   ev.placeName = cleanPlaceName(ev.placeName) || "Poznań";

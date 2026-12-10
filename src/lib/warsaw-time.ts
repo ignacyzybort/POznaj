@@ -1,5 +1,52 @@
 const TZ = "Europe/Warsaw";
 
+const DAY_FORMAT = new Intl.DateTimeFormat("en-CA", { timeZone: TZ });
+
+/** Calendar day in Warsaw as `YYYY-MM-DD`, for date-key comparisons. */
+export function warsawDayKey(date: Date | string): string {
+  return DAY_FORMAT.format(date instanceof Date ? date : new Date(date));
+}
+
+/** Minutes since midnight on the Warsaw wall clock. */
+export function warsawNowMinutes(now = new Date()): number {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: TZ,
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(now).split(":");
+  return Number(parts[0]) * 60 + Number(parts[1] ?? 0);
+}
+
+/** Parses "18:30, 20:15" into minutes since midnight. */
+export function timeTokens(time: string | null | undefined): number[] {
+  if (!time) return [];
+  const tokens: number[] = [];
+  for (const raw of time.split(",")) {
+    const match = raw.trim().match(/^(\d{1,2})[:.](\d{2})/);
+    if (!match) continue;
+    const minutes = Number(match[1]) * 60 + Number(match[2]);
+    if (minutes >= 0 && minutes < 24 * 60) tokens.push(minutes);
+  }
+  return tokens;
+}
+
+/**
+ * True when a single-day event's every showtime has already started today.
+ * Multi-day events (exhibitions, festivals) are never considered "past".
+ */
+export function lastShowtimePassed(
+  startDate: Date,
+  time: string | null | undefined,
+  now = new Date(),
+): boolean {
+  const tokens = timeTokens(time);
+  if (tokens.length === 0) return false;
+  if (warsawDayKey(startDate) !== warsawDayKey(now)) return false;
+  const minutes = warsawNowMinutes(now);
+  return !tokens.some((token) => token > minutes);
+}
+
 export interface EventSlot {
   start: Date;
   end: Date;

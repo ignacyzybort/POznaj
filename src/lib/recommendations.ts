@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { diversifyFeed } from "@/lib/feed";
 
 export async function getRecommendations(userId: string, limit = 10) {
   const attended = await prisma.attendance.findMany({
@@ -22,6 +23,7 @@ export async function getRecommendations(userId: string, limit = 10) {
   const upcoming = await prisma.event.findMany({
     where: {
       endDate: { gte: new Date() },
+      NOT: { title: { startsWith: "ODWOŁAN" } },
       ...(attendedIds.size > 0 ? { id: { notIn: Array.from(attendedIds) } } : {}),
     },
     include: { vibes: { select: { vibe: true } } },
@@ -39,8 +41,9 @@ export async function getRecommendations(userId: string, limit = 10) {
       if (user?.preferredVibes?.some((v) => e.vibes.some((ev) => ev.vibe === v))) score += 20;
       return { ...e, recommendationScore: score };
     })
-    .sort((a, b) => b.recommendationScore - a.recommendationScore)
-    .slice(0, limit);
+    .sort((a, b) => b.recommendationScore - a.recommendationScore);
 
-  return scored;
+  // Same tie problem as the public feed: without this, "for you" is five
+  // cinema screenings whenever the user has no strong preferences yet.
+  return diversifyFeed(scored).slice(0, limit);
 }

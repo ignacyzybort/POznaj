@@ -30,6 +30,29 @@ export type PlanEvent = Pick<
   "id" | "title" | "startDate" | "endDate" | "time" | "placeName" | "district" | "category" | "score"
 >;
 
+// Horizontal rails ("Na weekend", "Za darmo", ...) need a poster and a date,
+// not the full event payload.
+export type RailEvent = Pick<
+  EventData,
+  | "id"
+  | "title"
+  | "imageUrl"
+  | "startDate"
+  | "endDate"
+  | "time"
+  | "category"
+  | "placeName"
+  | "score"
+  | "price"
+>;
+
+export type HomeRails = {
+  weekend: RailEvent[];
+  week: RailEvent[];
+  free: RailEvent[];
+  culture: RailEvent[];
+};
+
 export const districts = [
   { value: "Centrum", label: "Centrum" },
   { value: "StareMiasto", label: "Stare Miasto" },

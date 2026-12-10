@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { prisma } from "@/lib/prisma";
+import { displayTitle } from "@/lib/feed";
 
 export const alt = "Wydarzenie w Poznaniu — POznaj";
 export const size = { width: 1200, height: 630 };
@@ -34,7 +35,7 @@ export default async function EventOpengraphImage({
     },
   });
 
-  const title = (event?.title ?? "Wydarzenie w Poznaniu").slice(0, 96);
+  const title = displayTitle(event?.title ?? "Wydarzenie w Poznaniu").slice(0, 96);
   const place = event?.placeName ?? "Poznań";
   const meta = event
     ? `${event.category} · ${formatDate(event.startDate)}${event.district && event.district !== "Inny" ? ` · ${event.district}` : ""}`
