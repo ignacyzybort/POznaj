@@ -6,6 +6,7 @@ import Link from "next/link";
 import HeatMeter from "@/components/heat-meter";
 import { addDays, format, isSameDay, startOfDay } from "date-fns";
 import { pl } from "date-fns/locale";
+import { happensOn } from "@/lib/plan";
 
 export default function PlanClient({ events }: { events: PlanEvent[] }) {
   const today = startOfDay(new Date());
@@ -19,13 +20,6 @@ export default function PlanClient({ events }: { events: PlanEvent[] }) {
   // A day shows every event happening that day — multi-day exhibitions,
   // festivals and runs stay visible from startDate to endDate, not only on
   // their first day.
-  const happensOn = (e: PlanEvent, day: Date) => {
-    const start = startOfDay(new Date(e.startDate));
-    const end = startOfDay(new Date(e.endDate ?? e.startDate));
-    const d = startOfDay(day);
-    return start.getTime() <= d.getTime() && d.getTime() <= end.getTime();
-  };
-
   // Kino is over half of the catalogue, so a category chip is the quickest
   // way to turn a dense day into something browsable.
   const availableCategories = useMemo(() => {
