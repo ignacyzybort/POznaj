@@ -1,6 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const CACHE = new Map<string, { data: any; expires: number }>();
+type Forecast = {
+  dt: number;
+  main?: { temp?: number };
+  weather?: { description?: string; icon?: string }[];
+  rain?: Record<string, number>;
+  pop?: number;
+  wind?: { speed?: number };
+};
+
+const CACHE = new Map<string, { data: unknown; expires: number }>();
 const STEP_SECONDS = 3 * 60 * 60;
 
 export async function GET(request: NextRequest) {
@@ -38,8 +47,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Weather fetch failed" }, { status: 502 });
     }
 
-    const data = await res.json();
-    const forecasts: any[] = data.list ?? [];
+    const data: { list?: Forecast[] } = await res.json();
+    const forecasts: Forecast[] = data.list ?? [];
     if (forecasts.length === 0) {
       return NextResponse.json({ available: false, reason: "no_forecast" });
     }
@@ -61,7 +70,7 @@ export async function GET(request: NextRequest) {
       temp: Math.round(forecast.main?.temp ?? 0),
       condition: forecast.weather?.[0]?.description ?? "",
       icon: forecast.weather?.[0]?.icon ?? "01d",
-      rain: (forecast.rain?.["3h"] ?? 0) > 0 || forecast.pop > 0.3,
+      rain: (forecast.rain?.["3h"] ?? 0) > 0 || (forecast.pop ?? 0) > 0.3,
       wind: Math.round(forecast.wind?.speed ?? 0),
       pop: Math.round((forecast.pop ?? 0) * 100),
       at: new Date(forecast.dt * 1000).toISOString(),

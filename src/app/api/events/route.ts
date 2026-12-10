@@ -207,14 +207,14 @@ export async function GET(request: NextRequest) {
       if (!from) {
         return NextResponse.json({ error: "Invalid dateFrom" }, { status: 400 });
       }
-      where.startDate = { ...(where.startDate as any || {}), gte: from };
+      where.startDate = { ...(where.startDate as Prisma.DateTimeFilter), gte: from };
     }
     if (dateToRaw) {
       const toStart = plDayStart(dateToRaw);
       if (!toStart) {
         return NextResponse.json({ error: "Invalid dateTo" }, { status: 400 });
       }
-      where.startDate = { ...(where.startDate as any || {}), lte: new Date(toStart.getTime() + 86_399_999) };
+      where.startDate = { ...(where.startDate as Prisma.DateTimeFilter), lte: new Date(toStart.getTime() + 86_399_999) };
     }
 
     if (outdoor === "true") {
@@ -287,7 +287,7 @@ export async function GET(request: NextRequest) {
     const events = pageIds.map((id) => byId.get(id)).filter((e): e is NonNullable<typeof e> => Boolean(e));
 
     const session = await auth();
-    let friendGoingMap: Map<string, { name: string; image?: string }[]> = new Map();
+    const friendGoingMap: Map<string, { name: string; image?: string }[]> = new Map();
     const currentUserId = session?.user?.id;
 
     if (currentUserId) {
@@ -345,11 +345,21 @@ export async function GET(request: NextRequest) {
       friendsGoing: friendGoingMap.get(e.id) ?? [],
     }));
 
-    let recommended: any[] | null = null;
+    type RecommendedEvent = {
+      id: string;
+      title: string;
+      placeName: string;
+      district: string;
+      category: string;
+      score: number;
+      startDate: string;
+      imageUrl: string | null;
+    };
+    let recommended: RecommendedEvent[] | null = null;
     if (searchParams.get("recommended") === "true") {
       if (currentUserId) {
         const recs = await getRecommendations(currentUserId, 5);
-        recommended = (recs as any[]).map((e) => ({
+        recommended = recs.map((e) => ({
           id: e.id,
           title: e.title,
           placeName: e.placeName,

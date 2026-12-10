@@ -26,7 +26,7 @@ export default function NearbyNow() {
       .then((r) => r.json())
       .then((d) => {
         if (d.friends && d.friends.length > 0) {
-          setFriends(d.friends.slice(0, 5).map((f: any, i: number) => ({
+          setFriends(d.friends.slice(0, 5).map((f: { name?: string; image?: string; placeName?: string; eventTitle?: string }, i: number) => ({
             name: f.name ?? "Znajomy",
             image: f.image,
             color: COLORS[i % COLORS.length],

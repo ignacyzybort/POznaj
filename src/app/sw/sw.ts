@@ -1,6 +1,9 @@
 import { defaultCache } from "@serwist/next/worker";
 import { Serwist } from "serwist";
 
+// Serwist's service-worker globals (`self.__SW_MANIFEST`, push events) are not
+// part of the DOM lib this app compiles against.
+/* eslint-disable @typescript-eslint/no-explicit-any */
 declare const self: any;
 
 const serwist = new Serwist({

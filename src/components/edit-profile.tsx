@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import { districts } from "@/lib/data";
 import CropModal from "@/components/crop-modal";
 import { useEscape } from "@/hooks/use-escape";

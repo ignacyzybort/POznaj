@@ -22,7 +22,7 @@ export default function PassportCover({ userName, onOpen }: { userName: string; 
         borderRadius: "4px 0 0 4px",
         borderRight: "1px solid rgba(197,168,109,0.2)",
         display: "flex", alignItems: "center", justifyContent: "center",
-        writingMode: "vertical-rl" as any,
+        writingMode: "vertical-rl",
         fontSize: 7, fontWeight: 700, letterSpacing: "0.08em",
         color: "rgba(197,168,109,0.35)",
         padding: "8px 0",

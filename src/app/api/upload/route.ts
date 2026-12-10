@@ -42,10 +42,11 @@ export async function POST(request: NextRequest) {
         const { put } = await import("@vercel/blob");
         const result = await put(`profiles/${filename}`, file, { access: "public" });
         url = result.url;
-      } catch (blobError: any) {
+      } catch (blobError) {
         console.error("Vercel Blob failed:", blobError);
+        const message = blobError instanceof Error ? blobError.message : "nieznany błąd";
         return NextResponse.json({
-          error: `Przesyłanie do Blob nie działa: ${blobError.message || "nieznany błąd"}. Skontaktuj się z administratorem.`,
+          error: `Przesyłanie do Blob nie działa: ${message}. Skontaktuj się z administratorem.`,
         }, { status: 500 });
       }
     } else {
@@ -61,7 +62,7 @@ export async function POST(request: NextRequest) {
     await prisma.user.update({ where: { id: session.user.id }, data: updateData });
 
     return NextResponse.json({ url });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Upload error:", error);
     return NextResponse.json({ error: "Wystąpił błąd podczas przesyłania. Spróbuj ponownie." }, { status: 500 });
   }

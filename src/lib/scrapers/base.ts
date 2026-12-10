@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, Prisma, type Category, type District, type Vibe } from "@prisma/client";
 import { pointInDistrict } from "@/lib/geo";
 import { calculateBaseScore } from "@/lib/scoring";
 import {
@@ -158,7 +158,7 @@ export function sanitizeEvent(ev: ScrapedEvent): ScrapedEvent | null {
   return ev;
 }
 
-const createData = (event: ScrapedEvent, vibes: string[]) => ({
+const createData = (event: ScrapedEvent, vibes: string[]): Prisma.EventCreateInput => ({
   title: event.title,
   description: event.description,
   imageUrl: event.imageUrl,
@@ -168,8 +168,8 @@ const createData = (event: ScrapedEvent, vibes: string[]) => ({
   time: event.time,
   placeName: event.placeName,
   address: event.address,
-  district: event.district as any,
-  category: event.category as any,
+  district: event.district as District,
+  category: event.category as Category,
   source: event.source,
   sourceId: event.sourceId,
   score: calculateBaseScore(event),
@@ -177,11 +177,11 @@ const createData = (event: ScrapedEvent, vibes: string[]) => ({
   coordsY: event.coordsY,
   price: event.price,
   outdoor: event.outdoor ?? false,
-  vibes: { create: vibes.map((v) => ({ vibe: v as any })) },
+  vibes: { create: vibes.map((v) => ({ vibe: v as Vibe })) },
 });
 
-const updateData = (event: ScrapedEvent, vibes: string[]) => {
-  const d: Record<string, any> = {
+const updateData = (event: ScrapedEvent, vibes: string[]): Prisma.EventUpdateInput => {
+  const d: Prisma.EventUpdateInput = {
     title: event.title,
     description: event.description,
     imageUrl: event.imageUrl,
@@ -191,17 +191,17 @@ const updateData = (event: ScrapedEvent, vibes: string[]) => {
     time: event.time,
     placeName: event.placeName,
     address: event.address,
-    category: event.category as any,
+    category: event.category as Category,
     source: event.source,
     score: calculateBaseScore(event),
     price: event.price,
     vibes: {
       deleteMany: {},
-      create: vibes.map((v) => ({ vibe: v as any })),
+      create: vibes.map((v) => ({ vibe: v as Vibe })),
     },
   };
 
-  if (event.district && event.district !== "Inny") d.district = event.district;
+  if (event.district && event.district !== "Inny") d.district = event.district as District;
   if (event.coordsX != null) d.coordsX = event.coordsX;
   if (event.coordsY != null) d.coordsY = event.coordsY;
   if (event.outdoor !== undefined) d.outdoor = event.outdoor;
@@ -288,10 +288,10 @@ function existingSource(source: string, sourceId: string | null): ExistingSource
  * older parsers without "stealing" rows from another source).
  */
 function withStableSourceId(
-  data: Record<string, any>,
+  data: Prisma.EventUpdateInput,
   existing: ExistingSource,
   ev: ScrapedEvent
-): Record<string, any> {
+): Prisma.EventUpdateInput {
   if (existing.source === ev.source && existing.sourceId !== ev.sourceId) {
     return { ...data, sourceId: ev.sourceId };
   }
@@ -334,14 +334,14 @@ function isUniqueViolation(error: unknown): boolean {
 async function safeUpdate(
   prisma: PrismaClient,
   id: string,
-  data: any
+  data: Prisma.EventUpdateInput
 ): Promise<"updated" | "collision-protected"> {
   try {
     await prisma.event.update({ where: { id }, data });
     return "updated";
   } catch (error) {
     if (!isUniqueViolation(error)) throw error;
-    const colliding = await findUniqueKeyCollision(prisma, data as { title: string; startDate: Date; placeName: string });
+    const colliding = await findUniqueKeyCollision(prisma, data as unknown as { title: string; startDate: Date; placeName: string });
     if (!colliding || colliding.id === id) throw error;
     const { attendance, reminders, notifications } = colliding._count;
     if (attendance > 0 || reminders > 0 || notifications > 0) return "collision-protected";
@@ -357,16 +357,18 @@ async function safeUpdate(
  */
 async function safeCreate(
   prisma: PrismaClient,
-  data: any
+  data: Prisma.EventCreateInput
 ): Promise<{ id: string } | null> {
   try {
     return await prisma.event.create({ data });
   } catch (error) {
     if (!isUniqueViolation(error)) throw error;
-    const colliding = await findUniqueKeyCollision(prisma, data as { title: string; startDate: Date; placeName: string });
+    const colliding = await findUniqueKeyCollision(prisma, data as unknown as { title: string; startDate: Date; placeName: string });
     if (!colliding) throw error;
-    const { data: _, ...rest } = data; // eslint-disable-line @typescript-eslint/no-unused-vars
-    await prisma.event.update({ where: { id: colliding.id }, data: rest });
+    await prisma.event.update({
+      where: { id: colliding.id },
+      data: data as unknown as Prisma.EventUpdateInput,
+    });
     return { id: colliding.id };
   }
 }

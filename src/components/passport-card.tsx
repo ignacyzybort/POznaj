@@ -41,7 +41,7 @@ export default function PassportCard({
         display: "flex", alignItems: "center", justifyContent: "center",
       }}>
         <span style={{
-          writingMode: "vertical-rl" as any, fontSize: 6, fontWeight: 700,
+          writingMode: "vertical-rl", fontSize: 6, fontWeight: 700,
           letterSpacing: "0.06em", color: "rgba(197,168,109,0.3)",
           padding: "4px 2px",
         }}>

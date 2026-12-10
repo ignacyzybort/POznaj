@@ -10,6 +10,7 @@ import type { EventData } from "@/lib/data";
 import { categoryColors } from "@/lib/data";
 import { useTheme } from "@/components/theme-provider";
 import { relWhen } from "@/lib/date";
+import type { GeoJsonObject } from "geojson";
 import districtGeojson from "@/lib/poznan-districts.json";
 
 const CAT_INITIAL: Record<string, string> = {
@@ -43,8 +44,14 @@ const DISTRICT_CENTERS: Record<string, [number, number]> = {
   Grunwald: [52.390, 16.870], Wilda: [52.381, 16.923],
 };
 
-function getId(feature: any): string {
-  return GEO_NAME_TO_ID[feature?.properties?.name] ?? feature?.properties?.name ?? "";
+type DistrictFeature = { properties?: { name?: string } };
+type DistrictLayer = L.Layer & {
+  feature?: DistrictFeature;
+  getElement?: () => HTMLElement | null;
+};
+
+function getId(feature: DistrictFeature | null | undefined): string {
+  return GEO_NAME_TO_ID[feature?.properties?.name ?? ""] ?? feature?.properties?.name ?? "";
 }
 
 function createCategoryMarker(category: string, index: number) {
@@ -78,13 +85,8 @@ function getStyle(id: string, isSelected: boolean, hasSelection: boolean, count:
   };
 }
 
-function getHue(id: string): number {
-  return DISTRICT_HUES[id] ?? 0;
-}
-
 function MapController({ selected, eventCounts, geoRef, isDark }: { selected: string | null; eventCounts: Record<string, number>; geoRef: React.RefObject<L.GeoJSON | null>; isDark: boolean }) {
   const map = useMap();
-  const prevSelected = useRef(selected);
   const glowTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   /* Fix 2: smoother flyTo with eased camera movement */
@@ -103,24 +105,24 @@ function MapController({ selected, eventCounts, geoRef, isDark }: { selected: st
 
     /* Remove glow from all layers first */
     geoRef.current.eachLayer((layer) => {
-      const el = (layer as any).getElement?.();
+      const el = (layer as DistrictLayer).getElement?.();
       if (el) L.DomUtil.removeClass(el, "pz-district-glow");
     });
 
     /* Apply glow to newly selected district */
     if (selected) {
       geoRef.current.eachLayer((layer) => {
-        const feat = (layer as any).feature;
+        const feat = (layer as DistrictLayer).feature;
         if (!feat) return;
         const id = getId(feat);
         if (id === selected) {
-          const el = (layer as any).getElement?.();
+          const el = (layer as DistrictLayer).getElement?.();
           if (el) L.DomUtil.addClass(el, "pz-district-glow");
         }
       });
       glowTimer.current = setTimeout(() => {
         geoRef.current?.eachLayer((layer) => {
-          const el = (layer as any).getElement?.();
+          const el = (layer as DistrictLayer).getElement?.();
           if (el) L.DomUtil.removeClass(el, "pz-district-glow");
         });
       }, 600);
@@ -136,7 +138,7 @@ function MapController({ selected, eventCounts, geoRef, isDark }: { selected: st
     if (!geoRef?.current) return;
     const maxCount = Math.max(...Object.values(eventCounts), 1);
     geoRef.current.eachLayer((layer) => {
-      const feat = (layer as any).feature;
+      const feat = (layer as DistrictLayer).feature;
       if (!feat) return;
       const id = getId(feat);
       const isSelected = id === selected;
@@ -204,7 +206,7 @@ export default function DistrictMap({
     });
   }
 
-  const onEachFeature = (feature: any, layer: L.Layer) => {
+  const onEachFeature = (feature: DistrictFeature, layer: L.Layer) => {
     const id = getId(feature);
     const count = eventCounts[id] ?? 0;
     const name = feature?.properties?.name ?? id;
@@ -269,7 +271,7 @@ export default function DistrictMap({
           <GeoJSON
             key={`districts-${theme}`}
             ref={geoRef}
-            data={districtGeojson as any}
+            data={districtGeojson as GeoJsonObject}
             onEachFeature={onEachFeature}
             style={(feature) => {
               const id = getId(feature ?? {});

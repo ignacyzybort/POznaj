@@ -377,7 +377,7 @@ export default function HomeClient({
                 <EventArt event={ev} height={200} forceArt={!ev.imageUrl} />
                 <div style={{
                   position: "absolute", inset: 0,
-                  background: categoryGradient(ev.category),
+                  background: categoryGradient(),
                 }}>
                   <div style={{ position: "absolute", left: 12, bottom: 12, right: 12 }}>
                     <h3 className="pz-display" style={{ margin: 0, fontSize: 21, fontWeight: 400, letterSpacing: "-0.025em", lineHeight: 1.02, color: "white", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{ev.title}</h3>

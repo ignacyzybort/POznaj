@@ -48,12 +48,23 @@ export class FacebookScraper implements Scraper {
     return events;
   }
 
-  private parseEvent(fbEvent: any): ScrapedEvent | null {
+  private parseEvent(fbEvent: {
+    id?: string;
+    name?: string;
+    description?: string;
+    start_time?: string;
+    end_time?: string;
+    cover?: { source?: string };
+    place?: {
+      name?: string;
+      location?: { street?: string; latitude?: number; longitude?: number; city?: string };
+    };
+  }): ScrapedEvent | null {
     try {
       const startDate = fbEvent.start_time ? new Date(fbEvent.start_time) : null;
       const endDate = fbEvent.end_time ? new Date(fbEvent.end_time) : startDate;
 
-      if (!startDate || !endDate) return null;
+      if (!startDate || !endDate || !fbEvent.id) return null;
 
       const placeName = fbEvent.place?.name ?? "Poznań";
       const location = fbEvent.place?.location ?? {};

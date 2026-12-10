@@ -1,4 +1,5 @@
 import { differenceInDays } from "date-fns";
+import type { PrismaClient } from "@prisma/client";
 
 export interface UserPreferences {
   preferredCategories: string[];
@@ -48,13 +49,7 @@ export function calculateAttendanceScore(goingCount: number): number {
   return 0;
 }
 
-export async function recomputeAllScores(prisma: {
-  event: {
-    findMany: (args: any) => Promise<any[]>;
-    update: (args: any) => Promise<any>;
-  };
-  $transaction: (ops: Promise<any>[]) => Promise<any[]>;
-}) {
+export async function recomputeAllScores(prisma: PrismaClient) {
   const events = await prisma.event.findMany({
     where: { endDate: { gte: new Date() } },
     include: { _count: { select: { attendance: { where: { status: "GOING" } } } } },
@@ -62,13 +57,13 @@ export async function recomputeAllScores(prisma: {
 
   let updated = 0;
   const updates = events
-    .filter((e: any) => {
+    .filter((e) => {
       const base = calculateBaseScore(e);
       const att = calculateAttendanceScore(e._count.attendance);
       const score = base + att;
       return score !== e.score;
     })
-    .map((e: any) => {
+    .map((e) => {
       const base = calculateBaseScore(e);
       const att = calculateAttendanceScore(e._count.attendance);
       const score = base + att;
@@ -82,12 +77,7 @@ export async function recomputeAllScores(prisma: {
   return updated;
 }
 
-export async function recomputeEventScore(prisma: {
-  event: {
-    findUnique: (args: any) => Promise<any>;
-    update: (args: any) => Promise<any>;
-  };
-}, eventId: string) {
+export async function recomputeEventScore(prisma: PrismaClient, eventId: string) {
   const e = await prisma.event.findUnique({
     where: { id: eventId },
     include: { _count: { select: { attendance: { where: { status: "GOING" } } } } },

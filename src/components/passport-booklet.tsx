@@ -36,7 +36,6 @@ export default function PassportBooklet({
   }, [open]);
 
   const totalSpreads = visits.length + 1; // stats + 6 districts
-  const currentVisit = spread > 0 ? visits[spread - 1] : null;
 
   const goTo = useCallback((target: number) => {
     if (flipping) return;

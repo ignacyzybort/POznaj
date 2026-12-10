@@ -1,8 +1,12 @@
 import { prisma } from "@/lib/prisma";
 
-let webpush: any = null;
+type WebPush = typeof import("web-push");
+
+let webpush: WebPush | null = null;
 try {
-  webpush = require("web-push");
+  // Optional at runtime: deployments without web-push keep the rest of the app.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  webpush = require("web-push") as WebPush;
   // The public key is exposed to the client as NEXT_PUBLIC_VAPID_PUBLIC_KEY
   // (that is the name in .env and the name the browser uses to subscribe), so
   // requiring only VAPID_PUBLIC_KEY here left setVapidDetails() uncalled and
@@ -35,8 +39,9 @@ export async function sendPushNotification(
 
     const sub = JSON.parse(user.pushSubscription);
     await webpush.sendNotification(sub, JSON.stringify(payload));
-  } catch (e: any) {
-    if (e?.statusCode === 404 || e?.statusCode === 410) {
+  } catch (e) {
+    const statusCode = (e as { statusCode?: number } | null)?.statusCode;
+    if (statusCode === 404 || statusCode === 410) {
       await prisma.user.update({
         where: { id: userId },
         data: { pushSubscription: null },

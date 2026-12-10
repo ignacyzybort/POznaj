@@ -24,13 +24,6 @@ function generateTapes(events: EventData[]): [EventData[], EventData[], EventDat
   return [build(), build(), build()];
 }
 
-function relDay(d: Date): string {
-  const now = new Date();
-  const tomorrow = new Date(now); tomorrow.setDate(tomorrow.getDate() + 1);
-  if (d.toDateString() === now.toDateString()) return "Dziś";
-  if (d.toDateString() === tomorrow.toDateString()) return "Jutro";
-  return d.toLocaleDateString("pl", { day: "numeric", month: "short" });
-}
 
 export default function SurpriseModal({
   events,
@@ -146,7 +139,7 @@ export default function SurpriseModal({
                 }}
                 onAnimationComplete={() => setDone((prev) => { const n = [...prev]; n[col] = true; return n; })}
               >
-                {tapes[col].map((ev, i) => (
+                {tapes[col].map((ev) => (
                   <div
                     key={ev.id}
                     onClick={() => select(ev)}

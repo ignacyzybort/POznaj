@@ -13,16 +13,22 @@ interface DistrictRing {
   ring: [number, number][];
 }
 
+type GeoFeature = {
+  properties?: { name?: string };
+  geometry?: { type: string; coordinates: number[][][] | number[][][][] };
+};
+
 const rings: DistrictRing[] = [];
-for (const f of (districtGeojson as any).features ?? []) {
-  const id = GEO_NAME_TO_ID[f?.properties?.name] ?? f?.properties?.name ?? "";
+const features = (districtGeojson as { features?: GeoFeature[] }).features ?? [];
+for (const f of features) {
+  const id = GEO_NAME_TO_ID[f?.properties?.name ?? ""] ?? f?.properties?.name ?? "";
   if (!id) continue;
   const g = f.geometry;
   if (!g) continue;
   const coords: number[][][] = g.type === "Polygon"
-    ? g.coordinates
+    ? (g.coordinates as number[][][])
     : g.type === "MultiPolygon"
-      ? g.coordinates.flat()
+      ? (g.coordinates as number[][][][]).flat()
       : [];
   for (const ring of coords) {
     if (ring.length < 3) continue;

@@ -15,7 +15,7 @@ export async function fetchMoviePoster(title: string): Promise<string | null> {
       { signal: AbortSignal.timeout(8000) },
     );
     if (!res.ok) { cache.set(key, null); return null; }
-    const data = await res.json() as any;
+    const data = await res.json() as { results?: { poster_path?: string | null }[] };
     const poster = data.results?.[0]?.poster_path;
     const url = poster ? `${IMG}${poster}` : null;
     cache.set(key, url);

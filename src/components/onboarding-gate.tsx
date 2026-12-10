@@ -7,7 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 const SKIP_PATHS = ["/onboarding", "/login", "/api"];
 
 export default function OnboardingGate() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const pathname = usePathname();
   const router = useRouter();
 
