@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 export const alt = "Wydarzenie w Poznaniu — POznaj";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+// Social crawlers hit the same event card repeatedly; cache the rendered PNG.
+export const revalidate = 86400;
 
 function formatDate(date: Date): string {
   return new Intl.DateTimeFormat("pl-PL", {

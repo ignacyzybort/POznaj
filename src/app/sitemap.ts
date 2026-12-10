@@ -3,7 +3,9 @@ import { prisma } from "@/lib/prisma";
 import { getVenueSlug } from "@/lib/slug";
 import { SITE_URL } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
+// Google re-fetches the sitemap regularly; revalidate hourly instead of
+// rebuilding the event/venue list on every crawl.
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
