@@ -55,6 +55,11 @@ const nextConfig: NextConfig = {
     deviceSizes: [320, 420, 768, 1024, 1440],
     imageSizes: [64, 96, 128, 192, 256],
     formats: ["image/avif", "image/webp"],
+    remotePatterns: [
+      { protocol: "https", hostname: "image.tmdb.org" },
+      { protocol: "https", hostname: "pik.poznan.pl" },
+      { protocol: "https", hostname: "mnp.art.pl" },
+    ],
   },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];

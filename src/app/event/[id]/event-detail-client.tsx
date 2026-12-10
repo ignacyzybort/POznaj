@@ -167,7 +167,7 @@ export default function EventDetailClient({
         </div>
 
         <div className="pz-detail-hero">
-          <EventArt event={event} height={340} style="collage" sizes="(min-width: 1180px) 1180px, 100vw" />
+          <EventArt event={event} height={340} style="collage" sizes="(min-width: 1180px) 1180px, 100vw" priority />
         </div>
 
         <div className="pz-detail-glow" style={{ position: "absolute", top: "min(300px, 40dvh)", left: 0, right: 0, height: 200, pointerEvents: "none", zIndex: 1, "--glow-color": `var(--c-${event.category.toLowerCase()})`, opacity: glowVisible ? 1 : 0, transition: "opacity 0.6s" } as React.CSSProperties} />

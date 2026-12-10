@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { EventData, categoryColors } from "@/lib/data";
 
@@ -42,8 +43,14 @@ function tmdbSrcSet(url: string): string | undefined {
     .join(", ");
 }
 
+// Scraped WordPress posters (MNP especially) are often multi-megabyte PNGs.
+// Next's optimizer turns those into sized AVIF/WebP. TMDB keeps the explicit
+// srcset because its URLs encode the source width.
+const OPTIMIZED_HOSTS = ["https://pik.poznan.pl/", "https://mnp.art.pl/"];
+
 export default function EventArt({
-  event, height = 180, style = "collage", forceArt = false, className = "", sizes = "(max-width: 420px) 100vw, 420px",
+  event, height = 180, style = "collage", forceArt = false, className = "",
+  sizes = "(max-width: 420px) 100vw, 420px", priority = false,
 }: {
   event: Pick<EventData, "id" | "category" | "title" | "time" | "imageUrl">;
   height?: number;
@@ -51,6 +58,7 @@ export default function EventArt({
   forceArt?: boolean;
   className?: string;
   sizes?: string;
+  priority?: boolean;
 }) {
   const [imgFailed, setImgFailed] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
@@ -58,20 +66,35 @@ export default function EventArt({
   if (!forceArt && event.imageUrl && !imgFailed) {
     return (
       <div className={`pz-art ${className}`} style={{ height, background: "var(--bg-soft)" }}>
-        <img
-          src={event.imageUrl}
-          srcSet={tmdbSrcSet(event.imageUrl)}
-          alt={`Zdjęcie wydarzenia: ${event.title}`}
-          loading="lazy"
-          decoding="async"
-          sizes={sizes}
-          width={420}
-          height={Math.round(420 * (height / (height > 200 ? 16 : 9)))}
-          className={`pz-img-reveal${imgLoaded ? ' loaded' : ''}`}
-          onLoad={() => setImgLoaded(true)}
-          onError={() => setImgFailed(true)}
-          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-        />
+        {OPTIMIZED_HOSTS.some((host) => event.imageUrl!.startsWith(host)) ? (
+          <Image
+            src={event.imageUrl}
+            alt={`Zdjęcie wydarzenia: ${event.title}`}
+            fill
+            sizes={sizes}
+            preload={priority}
+            className={`pz-img-reveal${imgLoaded ? " loaded" : ""}`}
+            onLoad={() => setImgLoaded(true)}
+            onError={() => setImgFailed(true)}
+            style={{ objectFit: "cover" }}
+          />
+        ) : (
+          <img
+            src={event.imageUrl}
+            srcSet={tmdbSrcSet(event.imageUrl)}
+            alt={`Zdjęcie wydarzenia: ${event.title}`}
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : undefined}
+            decoding="async"
+            sizes={sizes}
+            width={420}
+            height={Math.round(420 * (height / (height > 200 ? 16 : 9)))}
+            className={`pz-img-reveal${imgLoaded ? " loaded" : ""}`}
+            onLoad={() => setImgLoaded(true)}
+            onError={() => setImgFailed(true)}
+            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+          />
+        )}
       </div>
     );
   }
