@@ -814,9 +814,11 @@ body {
 }
 
 /* Mobile optimizations */
-.pz-event-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+/* minmax(0, 1fr) is required: card titles/venues are nowrap and would
+   otherwise force the 1fr auto-minimum wider than the viewport. */
+.pz-event-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 440px) {
-  .pz-event-grid { grid-template-columns: 1fr; gap: 12px; }
+  .pz-event-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .pz-detail-stats { grid-template-columns: 1fr; }
 }
 @media (min-width: 480px) {
