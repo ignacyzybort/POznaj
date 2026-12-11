@@ -4,6 +4,11 @@ import { PoznanCinemaScraper } from "./cinema-poznan";
 import { MnpScraper } from "./mnp";
 import { PutScraper } from "./put";
 import { FacebookScraper } from "./facebook";
+import { CkZamekScraper } from "./ckzamek";
+import { TeatrNowyScraper } from "./teatr-nowy";
+import { OperaPoznanScraper } from "./opera-poznan";
+import { FilharmoniaScraper } from "./filharmonia";
+import { LechPoznanScraper } from "./lech-poznan";
 import { pruneLegacyEvents, saveEvents, Scraper } from "./base";
 import { recomputeAllScores } from "@/lib/scoring";
 import { PrismaClient } from "@prisma/client";
@@ -18,6 +23,11 @@ const scrapers: Scraper[] = [
   new PoznanCinemaScraper(),
   new MnpScraper(),
   new PutScraper(),
+  new CkZamekScraper(),
+  new TeatrNowyScraper(),
+  new OperaPoznanScraper(),
+  new FilharmoniaScraper(),
+  new LechPoznanScraper(),
   new FacebookScraper(),
 ];
 

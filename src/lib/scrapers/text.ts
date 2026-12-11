@@ -35,6 +35,7 @@ export function decodeEntities(input: string): string {
 export function stripHtmlTags(input: string): string {
   if (!input) return "";
   return input
+    .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<\/(?:p|div|li|h[1-6]|tr|section|article)>/gi, "\n")
     .replace(/<(?:script|style|noscript|iframe)[\s\S]*?<\/(?:script|style|noscript|iframe)>/gi, " ")
