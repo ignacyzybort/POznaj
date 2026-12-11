@@ -1,12 +1,15 @@
 import { unstable_cache } from "next/cache";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import type { EventData, HomeRails, PlanEvent, RailEvent } from "@/lib/data";
+import type { EventData, HomeRails, LandingEvent, PlanEvent, RailEvent } from "@/lib/data";
 import { lastShowtimePassed } from "@/lib/warsaw-time";
 import {
+  FREE_PRICE_PATTERNS,
   addDaysToKey,
   dayStartUtc,
   displayTitle,
   diversifyFeed,
+  isFreeEvent,
   pickCulture,
   pickFree,
   pickThisWeek,
@@ -25,6 +28,12 @@ export type EventQueryOpts = {
 // Withdrawn events linger in the DB until the next scrape. Filter them at read
 // time too, so the feed never advertises a cancelled show.
 const NOT_CANCELLED = { NOT: { title: { startsWith: "ODWOŁAN" as const } } };
+
+function freePriceWhere(): Prisma.EventWhereInput[] {
+  return FREE_PRICE_PATTERNS.map((pattern) => ({
+    price: { contains: pattern, mode: "insensitive" },
+  }));
+}
 
 // Public lists change only when the scraper runs, so a short cross-request
 // cache keeps repeat views off Neon without making the feed feel stale.
@@ -251,12 +260,7 @@ export const getHomeRails = unstable_cache(async (): Promise<HomeRails> => {
       where: {
         endDate: { gte: now },
         ...NOT_CANCELLED,
-        OR: [
-          { price: { contains: "0 zł", mode: "insensitive" } },
-          { price: { contains: "wolny", mode: "insensitive" } },
-          { price: { contains: "bezpłatn", mode: "insensitive" } },
-          { price: { contains: "free", mode: "insensitive" } },
-        ],
+        OR: freePriceWhere(),
       },
       select: RAIL_SELECT,
       orderBy: [...orderBy],
@@ -277,3 +281,158 @@ export const getHomeRails = unstable_cache(async (): Promise<HomeRails> => {
     culture: pickCulture(cultureRows.map(toRailEvent), now),
   };
 }, ["home-rails"], LIST_CACHE);
+
+// ---------------------------------------------------------------------------
+// SEO landing pages
+// ---------------------------------------------------------------------------
+
+const LANDING_SELECT = {
+  id: true,
+  title: true,
+  imageUrl: true,
+  startDate: true,
+  endDate: true,
+  time: true,
+  placeName: true,
+  district: true,
+  category: true,
+  score: true,
+  price: true,
+} as const;
+
+type LandingRow = {
+  id: string;
+  title: string;
+  imageUrl: string | null;
+  startDate: Date;
+  endDate: Date;
+  time: string | null;
+  placeName: string;
+  district: string;
+  category: string;
+  score: number;
+  price: string | null;
+};
+
+function toLandingEvent(e: LandingRow): LandingEvent {
+  return {
+    id: e.id,
+    title: displayTitle(e.title),
+    imageUrl: e.imageUrl ?? undefined,
+    startDate: e.startDate.toISOString(),
+    endDate: e.endDate.toISOString(),
+    time: e.time ?? undefined,
+    placeName: e.placeName,
+    district: e.district,
+    category: e.category,
+    score: e.score,
+    price: e.price ?? undefined,
+  };
+}
+
+export type LandingQuery =
+  | { kind: "category"; category: string }
+  | { kind: "weekend" }
+  | { kind: "free" };
+
+export const LANDING_PAGE_LIMIT = 60;
+
+export const getLandingEvents = unstable_cache(
+  async (query: LandingQuery): Promise<LandingEvent[]> => {
+    const now = new Date();
+    const base: Prisma.EventWhereInput = { endDate: { gte: now }, ...NOT_CANCELLED };
+    let where: Prisma.EventWhereInput = base;
+    let weekend: { from: string; to: string } | null = null;
+
+    if (query.kind === "category") {
+      where = { ...base, category: query.category as never };
+    } else if (query.kind === "free") {
+      where = { ...base, OR: freePriceWhere() };
+    } else {
+      weekend = weekendRange(now);
+      where = {
+        ...base,
+        endDate: { gte: dayStartUtc(weekend.from) },
+        startDate: { lte: dayStartUtc(addDaysToKey(weekend.to, 1)) },
+      };
+    }
+
+    const rows = await prisma.event.findMany({
+      where,
+      select: LANDING_SELECT,
+      orderBy: [{ score: "desc" }, { startDate: "asc" }],
+      // The weekend/free windows need room for the exact post-filter; one
+      // category page only ever shows the ranked top.
+      take: query.kind === "category" ? LANDING_PAGE_LIMIT : 400,
+    });
+
+    let events = rows
+      .filter((e) => !lastShowtimePassed(e.startDate, e.time))
+      .map(toLandingEvent);
+
+    if (query.kind === "free") {
+      events = events.filter(isFreeEvent);
+    } else if (query.kind === "weekend" && weekend) {
+      events = events.filter(
+        (e) =>
+          warsawDayKey(e.startDate) <= weekend!.to &&
+          warsawDayKey(e.endDate) >= weekend!.from,
+      );
+    }
+
+    if (query.kind === "category") return events;
+    return diversifyFeed(events).slice(0, LANDING_PAGE_LIMIT);
+  },
+  ["landing-events"],
+  LIST_CACHE,
+);
+
+export type LandingStats = {
+  total: number;
+  byCategory: Record<string, number>;
+  free: number;
+  weekend: number;
+};
+
+export const getLandingStats = unstable_cache(async (): Promise<LandingStats> => {
+  const now = new Date();
+  const { from, to } = weekendRange(now);
+
+  const [byCategory, total, freeRows, weekendRows] = await Promise.all([
+    prisma.event.groupBy({
+      by: ["category"],
+      where: { endDate: { gte: now }, ...NOT_CANCELLED },
+      _count: true,
+    }),
+    prisma.event.count({ where: { endDate: { gte: now }, ...NOT_CANCELLED } }),
+    prisma.event.findMany({
+      where: { endDate: { gte: now }, ...NOT_CANCELLED, OR: freePriceWhere() },
+      select: { price: true },
+      take: 500,
+    }),
+    prisma.event.findMany({
+      where: {
+        endDate: { gte: now },
+        startDate: { lte: dayStartUtc(addDaysToKey(to, 1)) },
+        ...NOT_CANCELLED,
+      },
+      select: { startDate: true, endDate: true },
+      take: 2000,
+    }),
+  ]);
+
+  const counts: Record<string, number> = {};
+  for (const row of byCategory) {
+    counts[row.category] = row._count;
+  }
+
+  return {
+    total,
+    byCategory: counts,
+    free: freeRows.filter(isFreeEvent).length,
+    weekend: weekendRows.filter(
+      (event) =>
+        warsawDayKey(event.startDate) <= to && warsawDayKey(event.endDate) >= from,
+    ).length,
+  };
+}, ["landing-stats"], LIST_CACHE);

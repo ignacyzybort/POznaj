@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { EventData, HomeRails } from "@/lib/data";
 import { PL_DAY_FULL, fmtFullDate } from "@/lib/date";
 import { diversifyFeed, pickFeatured } from "@/lib/feed";
+import { LANDING_NAV, eventCountLabel } from "@/lib/landing";
 import EventCard from "@/components/event-card";
 import ThemeRail from "@/components/theme-rail";
 import SurpriseModal from "@/components/surprise-modal";
@@ -305,7 +307,7 @@ export default function HomeClient({
           Poznań nie<br /><em>zasypia.</em>
         </h1>
         <div className="pz-masthead-foot" style={{ justifyContent: "flex-end" }}>
-          <span className="pz-eyebrow">{total} wydarzeń w mieście</span>
+          <span className="pz-eyebrow">{eventCountLabel(total)} w mieście</span>
         </div>
       </div>
 
@@ -364,6 +366,25 @@ export default function HomeClient({
 
       {cleanHome && (
         <ThemeRail rails={initialRails} personal={recommended} now={today} />
+      )}
+
+      {/* Static category guides: crawlable entry points to the SEO landing
+          pages, and a useful shortcut for people who know what they want. */}
+      {cleanHome && (
+        <nav aria-label="Przeglądaj wydarzenia" style={{ padding: "0 18px 18px" }}>
+          <div className="pz-scroll-x" style={{ display: "flex", gap: 8 }}>
+            {LANDING_NAV.filter((link) => link.href.startsWith("/wydarzenia")).map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="pz-chip"
+                style={{ textDecoration: "none", flexShrink: 0 }}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
+        </nav>
       )}
 
       {/* All events */}

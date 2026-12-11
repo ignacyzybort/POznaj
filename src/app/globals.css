@@ -824,6 +824,19 @@ body {
 @media (min-width: 480px) {
   .pz-event-grid { gap: 20px; }
 }
+/* SEO landing pages: one column on phones, two on tablets, three on desktop,
+   matching the 900px breakpoint of the floating tab bar. */
+.pz-landing-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+@media (min-width: 560px) {
+  .pz-landing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+}
+@media (min-width: 900px) {
+  .pz-landing-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+}
 .pz-streak-passport-grid { grid-template-columns: 1fr; }
 @media (min-width: 440px) {
   .pz-streak-passport-grid { grid-template-columns: 1fr 1fr; }

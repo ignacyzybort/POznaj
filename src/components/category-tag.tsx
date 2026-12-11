@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { categoryColors } from "@/lib/data";
 
 const CATEGORY_LABEL: Record<string, string> = {
@@ -6,9 +7,27 @@ const CATEGORY_LABEL: Record<string, string> = {
   Jedzenie: "Jedzenie", Inne: "Inne",
 };
 
-export default function CategoryTag({ cat, size = "sm" }: { cat: string; size?: "sm" | "md" }) {
+// Categories with a landing page; used to link event pages back into the
+// SEO guides without turning filter tags in the search overlay into links.
+const CATEGORY_LANDING: Record<string, string> = {
+  Muzyka: "koncerty",
+  Teatr: "spektakle",
+  Sztuka: "wystawy",
+  Warsztaty: "warsztaty",
+  Kino: "kino",
+};
+
+export default function CategoryTag({
+  cat,
+  size = "sm",
+  linked = false,
+}: {
+  cat: string;
+  size?: "sm" | "md";
+  linked?: boolean;
+}) {
   const tone = categoryColors[cat] ?? categoryColors.Inne;
-  return (
+  const tag = (
     <span style={{
       display: "inline-flex", alignItems: "center", gap: 4,
       background: tone.bg, color: tone.fg,
@@ -18,5 +37,13 @@ export default function CategoryTag({ cat, size = "sm" }: { cat: string; size?: 
     }}>
       {CATEGORY_LABEL[cat] ?? cat}
     </span>
+  );
+
+  const slug = linked ? CATEGORY_LANDING[cat] : undefined;
+  if (!slug) return tag;
+  return (
+    <Link href={`/wydarzenia/${slug}`} style={{ textDecoration: "none", display: "inline-flex" }}>
+      {tag}
+    </Link>
   );
 }

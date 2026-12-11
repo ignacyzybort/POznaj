@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { getVenueSlug } from "@/lib/slug";
 import { SITE_URL } from "@/lib/site";
+import { LANDING_CATEGORIES } from "@/lib/landing";
 
 // Google re-fetches the sitemap regularly; revalidate hourly instead of
 // rebuilding the event/venue list on every crawl.
@@ -13,6 +14,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: SITE_URL, lastModified: now, changeFrequency: "daily", priority: 1 },
     { url: `${SITE_URL}/plan`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${SITE_URL}/wydarzenia`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${SITE_URL}/weekend`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
+    { url: `${SITE_URL}/darmowe`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
+    ...LANDING_CATEGORIES.map((category) => ({
+      url: `${SITE_URL}/wydarzenia/${category.slug}`,
+      lastModified: now,
+      changeFrequency: "daily" as const,
+      priority: 0.8,
+    })),
     { url: `${SITE_URL}/mapa`, lastModified: now, changeFrequency: "daily", priority: 0.7 },
   ];
 

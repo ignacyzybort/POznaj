@@ -174,7 +174,7 @@ export default function EventDetailClient({
 
         <div style={{ padding: "20px 18px 30px", position: "relative", zIndex: 2 }}>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
-            <CategoryTag cat={event.category} size="md" />
+            <CategoryTag cat={event.category} size="md" linked />
             {event.vibes?.map((v: string) => <VibePill key={v} vibe={v} />)}
           </div>
           <h1 className="pz-display" style={{ margin: 0, fontSize: "clamp(30px, 8.2vw, 38px)", fontWeight: 400, letterSpacing: "-0.03em", lineHeight: 1.02, textWrap: "balance" }}>{event.title}</h1>

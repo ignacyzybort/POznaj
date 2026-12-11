@@ -83,6 +83,12 @@ export function displayTitle(title: string): string {
 const FREE_PRICE =
   /^(?:0(?:[.,]00)?\s*z[łl]|free|wstęp\s+wolny|wstęp\s+bezpłatn\w*|bezpłatn\w*)(?:\s|$)/i;
 
+/**
+ * Coarse substrings for a SQL prefilter. The exact rule is `isFreeEvent`; this
+ * list only narrows the rows so the regex does not run over the whole table.
+ */
+export const FREE_PRICE_PATTERNS = ["0 zł", "0,00", "wolny", "bezpłatn", "free"] as const;
+
 /** True only when the price field itself says the entry is free. */
 export function isFreeEvent(event: Pick<FeedEventLike, "price">): boolean {
   if (!event.price) return false;

@@ -30,6 +30,23 @@ export type PlanEvent = Pick<
   "id" | "title" | "startDate" | "endDate" | "time" | "placeName" | "district" | "category" | "score"
 >;
 
+// SEO landing pages list many events, so they skip descriptions and the
+// interactive card state and ship only what a poster card renders.
+export type LandingEvent = Pick<
+  EventData,
+  | "id"
+  | "title"
+  | "imageUrl"
+  | "startDate"
+  | "endDate"
+  | "time"
+  | "placeName"
+  | "district"
+  | "category"
+  | "score"
+  | "price"
+>;
+
 // Horizontal rails ("Na weekend", "Za darmo", ...) need a poster and a date,
 // not the full event payload.
 export type RailEvent = Pick<
