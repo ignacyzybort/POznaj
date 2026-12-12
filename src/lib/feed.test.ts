@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   displayTitle,
   diversifyFeed,
+  isCancelledEvent,
   isWithdrawnTitle,
   isFreeEvent,
   pickFeatured,
@@ -76,6 +77,22 @@ test("withdrawn and sold-out titles are detected but similar words are not", () 
   assert.equal(isWithdrawnTitle("Wyprzedane pokazy"), true);
   assert.equal(isWithdrawnTitle("Wieczór odwołań i wspomnień"), false);
   assert.equal(isWithdrawnTitle("Koncert"), false);
+});
+
+test("isCancelledEvent catches cancellations announced only in the description", () => {
+  assert.equal(
+    isCancelledEvent({
+      title: "Obywatele Republiki",
+      description: "Wydarzenie zostało odwołane.\n\n25 lat temu...",
+    }),
+    true
+  );
+  assert.equal(
+    isCancelledEvent({ title: "Koncert", description: "W razie odwołania zwracamy bilety." }),
+    false
+  );
+  assert.equal(isCancelledEvent({ title: "BRAK MIEJSC! Warsztaty", description: null }), true);
+  assert.equal(isCancelledEvent({ title: "Kroke", description: "Koncert w Kinie Apollo." }), false);
 });
 
 test("displayTitle strips legacy SEO tails and keeps real subtitles", () => {

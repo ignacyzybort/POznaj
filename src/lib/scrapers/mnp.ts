@@ -16,7 +16,7 @@ const PAGE_URL = "https://mnp.art.pl/wystawy-i-wydarzenia";
 const SOURCE = "mnp";
 
 // Museum branches outside Poznań are not part of the app's city feed.
-const OUT_OF_TOWN = ["gołuchów", "gołuchowie", "gołuch", "rogalin", "rogalinie", "śmiełów", "smielow", "smiełow", "żerków", "zerkow"];
+const OUT_OF_TOWN = ["gołuchów", "gołuchowie", "gołuch", "rogalin", "rogalinie", "śmiełów", "śmiełowie", "smielow", "smielowie", "smiełow", "smiełowie", "żerków", "żerkowie", "zerkow"];
 
 // The Events Calendar category slugs → app category.
 const CAT_SLUGS: Record<string, string> = {

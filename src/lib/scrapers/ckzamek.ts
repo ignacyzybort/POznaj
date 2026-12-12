@@ -109,8 +109,13 @@ export function toEvent(raw: CkEvent): ScrapedEvent | null {
   const venue = matchVenue("CK Zamek");
   const fallback = districtFallback("Centrum");
   const place = normalizeSpace(raw.place ?? "");
-  const body = cleanDescription(raw.description) ?? cleanDescription(raw.lead);
-  const description = [place ? `Miejsce: ${place}.` : "", body].filter(Boolean).join(" ") ||
+  const body = (cleanDescription(raw.description) ?? cleanDescription(raw.lead))
+    ?.replace(/\s*Podziel się opinią[\s\S]*$/i, "")
+    .trim();
+  // `sanitizeEvent` runs `cleanDescription` again and cuts at the first
+  // "Miejsce:" marker, so the room must not be prepended as metadata — it would
+  // delete the whole lead. Keep the body first and append the room.
+  const description = [body, place ? `Sala: ${place}.` : ""].filter(Boolean).join(" ") ||
     "Wydarzenie w Centrum Kultury ZAMEK.";
 
   const image = raw.photo?.sizes?.lg ?? raw.photo?.sizes?.md;

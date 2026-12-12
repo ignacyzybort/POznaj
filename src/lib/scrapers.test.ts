@@ -22,6 +22,7 @@ test("CK Zamek keeps real events and prefers a concert title over a generic API 
     start_time: "18:00:00",
     category: "Edukacja",
     place: "Sala Wielka",
+    description: "<p>Chór dziecięcy zaprasza na wieczór kolęd i pastorałek.</p>",
     url: "https://ckzamek.pl/wydarzenia/4-test/",
   });
 
@@ -29,7 +30,8 @@ test("CK Zamek keeps real events and prefers a concert title over a generic API 
   assert.equal(event.category, "Muzyka");
   assert.equal(event.time, "18:00");
   assert.equal(event.placeName, "CK Zamek");
-  assert.match(event.description ?? "", /Sala Wielka/);
+  assert.match(event.description ?? "", /Chór dziecięcy zaprasza/);
+  assert.match(event.description ?? "", /Sala: Sala Wielka/);
 });
 
 test("Lech fixtures parse dates, times and TBD kick-offs", () => {

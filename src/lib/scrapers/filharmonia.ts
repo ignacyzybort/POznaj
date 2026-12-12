@@ -111,6 +111,11 @@ export class FilharmoniaScraper implements Scraper {
           const venue = matchVenue(venueName) ?? matchVenue("Filharmonia Poznańska");
           const fallback = districtFallback("Centrum");
 
+          const imageUrl =
+            $item.find(".concert__photo .concert__link-photo").first().attr("href")?.trim() ||
+            $item.find(".concert__photo img").first().attr("src")?.trim() ||
+            undefined;
+
           const program = normalizeSpace($item.find(".concert__program").first().text())
             .replace(/^Program:\s*/i, "")
             .replace(/Koncert współfinansowany przez:.*$/i, "")
@@ -124,6 +129,7 @@ export class FilharmoniaScraper implements Scraper {
           events.push({
             title,
             description,
+            imageUrl,
             sourceUrl: `${url}#${id}`,
             startDate,
             endDate,

@@ -57,9 +57,21 @@ function warsawWeekday(date: Date): number {
 const WITHDRAWN_TITLE =
   /^\s*(?:wydarzenie\s+)?(?:odwołan[ey]|brak\s+miejsc|wyprzedan[ey])\b/i;
 
+/** Sources sometimes announce a cancellation in the description only. */
+const CANCELLED_DESCRIPTION =
+  /\b(?:wydarzenie|koncert|spektakl|warsztaty|spotkanie|pokaz|seans)\s+(?:został[oy]?|zostały|jest|są)\s+odwołan[ey]\b/i;
+
 /** Withdrawn or sold-out listings are useless in a recommendation rail. */
 export function isWithdrawnTitle(title: string): boolean {
   return WITHDRAWN_TITLE.test(title);
+}
+
+/** True when the title or the description says the event is off. */
+export function isCancelledEvent(
+  event: Pick<FeedEventLike, "title" | "description">
+): boolean {
+  if (isWithdrawnTitle(event.title)) return true;
+  return Boolean(event.description && CANCELLED_DESCRIPTION.test(event.description));
 }
 
 // Same tail the scraper strips ("Małach | koncert w Poznaniu"), applied at read

@@ -9,7 +9,9 @@ import {
   dayStartUtc,
   displayTitle,
   diversifyFeed,
+  isCancelledEvent,
   isFreeEvent,
+  isWithdrawnTitle,
   pickCulture,
   pickFree,
   pickThisWeek,
@@ -26,8 +28,17 @@ export type EventQueryOpts = {
 };
 
 // Withdrawn events linger in the DB until the next scrape. Filter them at read
-// time too, so the feed never advertises a cancelled show.
-const NOT_CANCELLED = { NOT: { title: { startsWith: "ODWOŁAN" as const } } };
+// time too, so the feed never advertises a cancelled show. This SQL prefilter
+// covers the title-only cases; description announcements are caught in JS.
+const NOT_CANCELLED = {
+  NOT: {
+    OR: [
+      { title: { startsWith: "ODWOŁAN", mode: "insensitive" as const } },
+      { title: { startsWith: "BRAK MIEJSC", mode: "insensitive" as const } },
+      { title: { startsWith: "WYPRZEDAN", mode: "insensitive" as const } },
+    ],
+  },
+};
 
 function freePriceWhere(): Prisma.EventWhereInput[] {
   return FREE_PRICE_PATTERNS.map((pattern) => ({
@@ -68,17 +79,19 @@ export const getPlanEvents = unstable_cache(async (): Promise<PlanEvent[]> => {
     take: 500,
   });
 
-  return events.map((e) => ({
-    id: e.id,
-    title: displayTitle(e.title),
-    startDate: e.startDate.toISOString(),
-    endDate: e.endDate.toISOString(),
-    time: e.time ?? undefined,
-    placeName: e.placeName,
-    district: e.district,
-    category: e.category,
-    score: e.score,
-  }));
+  return events
+    .filter((e) => !isWithdrawnTitle(e.title))
+    .map((e) => ({
+      id: e.id,
+      title: displayTitle(e.title),
+      startDate: e.startDate.toISOString(),
+      endDate: e.endDate.toISOString(),
+      time: e.time ?? undefined,
+      placeName: e.placeName,
+      district: e.district,
+      category: e.category,
+      score: e.score,
+    }));
 }, ["plan-events"], LIST_CACHE);
 
 export const getMapEvents = unstable_cache(async (): Promise<EventData[]> => {
@@ -112,26 +125,28 @@ export const getMapEvents = unstable_cache(async (): Promise<EventData[]> => {
     take: 4000,
   });
 
-  return events.map((e) => ({
-    id: e.id,
-    title: displayTitle(e.title),
-    imageUrl: e.imageUrl ?? undefined,
-    sourceUrl: e.sourceUrl,
-    startDate: e.startDate.toISOString(),
-    endDate: e.endDate.toISOString(),
-    time: e.time ?? undefined,
-    placeName: e.placeName,
-    address: e.address ?? undefined,
-    district: e.district,
-    category: e.category,
-    vibes: [],
-    source: e.source,
-    score: e.score,
-    price: e.price ?? undefined,
-    outdoor: e.outdoor,
-    coordsX: e.coordsX ?? undefined,
-    coordsY: e.coordsY ?? undefined,
-  }));
+  return events
+    .filter((e) => !isWithdrawnTitle(e.title))
+    .map((e) => ({
+      id: e.id,
+      title: displayTitle(e.title),
+      imageUrl: e.imageUrl ?? undefined,
+      sourceUrl: e.sourceUrl,
+      startDate: e.startDate.toISOString(),
+      endDate: e.endDate.toISOString(),
+      time: e.time ?? undefined,
+      placeName: e.placeName,
+      address: e.address ?? undefined,
+      district: e.district,
+      category: e.category,
+      vibes: [],
+      source: e.source,
+      score: e.score,
+      price: e.price ?? undefined,
+      outdoor: e.outdoor,
+      coordsX: e.coordsX ?? undefined,
+      coordsY: e.coordsY ?? undefined,
+    }));
 }, ["map-events"], LIST_CACHE);
 
 export const getEvents = unstable_cache(async (opts: EventQueryOpts = {}): Promise<EventData[]> => {
@@ -175,7 +190,8 @@ export const getEvents = unstable_cache(async (opts: EventQueryOpts = {}): Promi
         coordsY: e.coordsY ?? undefined,
     }));
 
-  return diversify ? diversifyFeed(serialized).slice(0, limit) : serialized;
+  const visible = serialized.filter((e) => !isCancelledEvent(e));
+  return diversify ? diversifyFeed(visible).slice(0, limit) : visible;
 }, ["events"], LIST_CACHE);
 
 // ---------------------------------------------------------------------------
@@ -368,7 +384,8 @@ export const getLandingEvents = unstable_cache(
 
     let events = rows
       .filter((e) => !lastShowtimePassed(e.startDate, e.time))
-      .map(toLandingEvent);
+      .map(toLandingEvent)
+      .filter((e) => !isWithdrawnTitle(e.title));
 
     if (query.kind === "free") {
       events = events.filter(isFreeEvent);
