@@ -35,7 +35,7 @@ jobs:
       - name: Unit tests
         run: npm test
 
-      - name: Lint (known debt, advisory until the 70 errors are cleared)
+      - name: Lint (known debt, advisory until cleared)
         run: npm run lint
         continue-on-error: true
 

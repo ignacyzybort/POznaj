@@ -27,7 +27,7 @@ Find the best events happening in Poznań — filtered by district, category, an
 - **POznaj Wrapped**: Spotify-style 7-slide year in review
 - **Dark mode**: Full theme toggle
 - **PWA**: Installable, offline support, push notifications
-- **Real events**: Scraped from PIK Poznań, Kultura Poznań, poznan.pl cinema, Muzeum Narodowe, and PUT — with venue geocoding, TMDB posters, and vibe tagging
+- **Real events**: Scraped from PIK Poznań, Kultura Poznań, poznan.pl cinema, Muzeum Narodowe, PUT, CK Zamek, Teatr Nowy, Opera Poznań, Filharmonia Poznańska, and Lech Poznań — with venue geocoding, TMDB posters, and vibe tagging
 
 ## Tech Stack
 
@@ -38,7 +38,7 @@ Find the best events happening in Poznań — filtered by district, category, an
 - **ORM**: Prisma 7
 - **Auth**: NextAuth.js v5 (Google, Email magic link via Resend)
 - **Maps**: Leaflet + OpenStreetMap
-- **Scraping**: Axios + Cheerio (pik.poznan.pl, kultura.poznan.pl, poznan.pl cinema, mnp.art.pl, put.poznan.pl) + TMDB posters
+- **Scraping**: Axios + Cheerio (pik.poznan.pl, kultura.poznan.pl, poznan.pl cinema, mnp.art.pl, put.poznan.pl, ckzamek.pl, teatr-nowy.pl, opera.poznan.pl, filharmoniapoznanska.pl, lechpoznan.pl) + TMDB posters
 - **Push**: web-push + VAPID + service worker
 - **Animation**: motion library (page transitions), CSS keyframes (micro-interactions)
 - **Deployment**: Vercel (auto-deploy from GitHub)
@@ -115,7 +115,7 @@ The app uses a **pz-*** CSS design system — no Tailwind utilities for producti
 | Animation | `var(--ease-spring)`, `var(--ease-out-quart)`, `var(--dur-fast/base/slow)` |
 | Typography | `var(--text-xs)` through `var(--text-3xl)` — fluid `clamp()` |
 | Radius | Cards 22px, art 18px, small controls 14px |
-| Icons | 39 SVG components in `@/components/icons` — never emojis |
+| Icons | 38 SVG components in `@/components/icons` — never emojis |
 
 ## Project Structure
 
@@ -145,7 +145,7 @@ src/
 │   ├── year-in-review.tsx # Wrapped slides
 │   └── ...
 ├── lib/                  # Utilities
-│   ├── scrapers/         # pikpoznan, kultura-poznan, cinema-poznan, mnp, put, facebook
+│   ├── scrapers/         # venue, cinema, museum and sports sources
 │   ├── scoring.ts        # Event scoring algorithm
 │   ├── tmdb.ts           # Movie poster lookup (v3 api_key)
 │   ├── vibes.ts          # Shared vibe assignment
@@ -154,8 +154,9 @@ src/
 │   ├── csrf.ts           # CSRF token helper
 │   ├── auth.ts           # NextAuth config
 │   └── ...
-├── hooks/                # React hooks (focus trap, escape)
-└── scripts/              # seed, recompute-scores, supermemory
+└── hooks/                # React hooks (focus trap, escape)
+
+scripts/                  # recompute-scores, reminders-sync, weekend-digest
 ```
 
 ## License
