@@ -1,9 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { titleContains, titleSimilarity } from "./scrapers/base";
 import { toEvent } from "./scrapers/ckzamek";
 import { parseFixture } from "./scrapers/lech-poznan";
 import { parseDate } from "./scrapers/opera-poznan";
 import { isOutOfTown, venueFromTime } from "./scrapers/filharmonia";
+
+test("dedupe matches Polish and English festival spellings with year suffixes", () => {
+  assert.ok(
+    titleSimilarity("Poznań Ice Festival", "Ice Festiwal Poznań - 2026") > 0.6
+  );
+  assert.equal(
+    titleContains("Poznań Ice Festival", "Poznań Ice Festival 2026"),
+    true
+  );
+  assert.ok(titleSimilarity("Koncert noworoczny", "Koncert karnawałowy") < 0.6);
+});
 
 test("CK Zamek drops closures and editorial programme posts", () => {
   assert.equal(toEvent({ id: 1, title: "Zamek nieczynny", start_date: "2027-01-01" }), null);

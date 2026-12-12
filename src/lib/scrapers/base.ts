@@ -47,6 +47,11 @@ const STOPWORDS = new Set(["w", "i", "na", "z", "do", "się", "po", "od", "za", 
 function normalize(s: string): string {
   return s.toLowerCase()
     .replace(/[^\w\s]/g, " ")
+    // Polish and English spellings of the same word are common for festivals
+    // ("Poznań Ice Festival" / "Ice Festiwal Poznań - 2026").
+    .replace(/\bfestival\b/g, "festiwal")
+    // Year suffixes are metadata, not part of the event name.
+    .replace(/\b(?:19|20)\d{2}\b/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -70,6 +75,16 @@ function containsTitle(a: string, b: string): boolean {
   const sm = ta.size < tb.size ? ta : tb;
   const lg = ta.size >= tb.size ? ta : tb;
   return sm.size >= 2 && [...sm].every((t) => lg.has(t));
+}
+
+/** Exposed for the dedupe tests; the pipeline uses the private helpers above. */
+export function titleSimilarity(a: string, b: string): number {
+  return similarity(a, b);
+}
+
+/** Exposed for the dedupe tests; the pipeline uses the private helpers above. */
+export function titleContains(a: string, b: string): boolean {
+  return containsTitle(a, b);
 }
 
 function dayKey(d: Date): string {
