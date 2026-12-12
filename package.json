@@ -12,6 +12,7 @@
     "scrape": "tsx --env-file-if-exists=.env src/lib/scrapers/run.ts",
     "recompute-scores": "tsx --env-file-if-exists=.env scripts/recompute-scores.ts",
     "reminders:sync": "tsx --env-file-if-exists=.env scripts/reminders-sync.ts",
+    "digest:weekend": "tsx --env-file-if-exists=.env scripts/weekend-digest.ts",
     "postinstall": "prisma generate",
     "test": "tsx --test src/lib/*.test.ts"
   },

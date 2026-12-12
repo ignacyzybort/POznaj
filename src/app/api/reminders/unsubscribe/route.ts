@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
   await syncReminders(prisma, userId);
 
   return new NextResponse(
-    page("Przypomnienia wyłączone", "Nie będziemy już wysyłać Ci przypomnień e-mail. Możesz włączyć je ponownie w ustawieniach."),
+    page("E-maile wyłączone", "Nie będziemy już wysyłać Ci przypomnień ani weekendowego przeglądu wydarzeń. Możesz włączyć je ponownie w ustawieniach."),
     { headers: { "Content-Type": "text/html; charset=utf-8" } }
   );
 }

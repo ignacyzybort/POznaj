@@ -7,6 +7,7 @@ export interface SendEmailInput {
   html: string;
   text?: string;
   scheduledAt?: Date;
+  headers?: Record<string, string>;
 }
 
 export function isEmailConfigured(): boolean {
@@ -31,6 +32,7 @@ export async function sendEmail(input: SendEmailInput): Promise<{ id: string } |
         html: input.html,
         text: input.text,
         ...(input.scheduledAt ? { scheduled_at: input.scheduledAt.toISOString() } : {}),
+        ...(input.headers ? { headers: input.headers } : {}),
       }),
       signal: AbortSignal.timeout(10000),
     });

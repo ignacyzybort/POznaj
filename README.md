@@ -62,7 +62,7 @@ Copy `.env.example` to `.env` and fill in:
 | `AUTH_SECRET` | Yes | Auth.js secret (`openssl rand -base64 32`) |
 | `AUTH_GOOGLE_ID` | For Google auth | Google OAuth client ID |
 | `AUTH_GOOGLE_SECRET` | For Google auth | Google OAuth client secret |
-| `AUTH_RESEND_KEY` | For email auth | Resend API key for magic links |
+| `AUTH_RESEND_KEY` | For email auth | Resend API key for magic links, reminders and the weekend digest |
 | `AUTH_APPLE_ID` | For Apple auth | Apple Services ID |
 | `AUTH_APPLE_SECRET` | For Apple auth | Apple private key |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | For push notifications | VAPID public key |
@@ -87,6 +87,19 @@ npx prisma generate  # Generate Prisma client
 npm run scrape           # Scrape events + auto-recompute scores
 npm run recompute-scores # Recompute scores standalone
 ```
+
+### Email
+
+```bash
+npm run reminders:sync  # Schedule/cancel event reminders (runs after each scrape)
+npm run digest:weekend  # Friday weekend digest (no-op on other days)
+npm run digest:weekend -- --dry-run  # Preview without sending
+npm run digest:weekend -- --force    # Send outside Friday
+```
+
+Reminders and the Friday digest only go to users with `emailReminders` enabled.
+Both include a signed unsubscribe link; the digest is tracked with a
+`WEEKEND_DIGEST` notification so a retry cannot send it twice in one week.
 
 ## Design System
 

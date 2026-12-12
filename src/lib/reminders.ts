@@ -142,6 +142,9 @@ export async function scheduleReminder(prisma: PrismaClient, reminderId: string)
     html: content.html,
     text: content.text,
     scheduledAt,
+    headers: {
+      "List-Unsubscribe": `<${APP_URL}/api/reminders/unsubscribe?token=${encodeURIComponent(unsubscribeToken(reminder.user.id))}>`,
+    },
   });
 
   if (!sent) {

@@ -170,7 +170,7 @@ export default function SettingsPage() {
 
         {toggleRow("Powiadomienia push", "Aktywność znajomych i zaproszenia", notificationsOn, toggleNotifications)}
 
-        {toggleRow("Przypomnienia e-mail", `Wyślij e-mail ${notifyBefore} min przed wydarzeniem`, emailReminders, toggleEmailReminders)}
+        {toggleRow("Przypomnienia e-mail", `E-mail ${notifyBefore} min przed wydarzeniem i piątkowy przegląd weekendu`, emailReminders, toggleEmailReminders)}
 
         {/* Czas przypomnienia */}
         <div className="pz-card" style={{ padding: 16, marginBottom: 12 }}>

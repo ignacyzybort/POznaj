@@ -1,0 +1,45 @@
+name: Weekend digest
+
+on:
+  schedule:
+    - cron: "0 7 * * 5"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Send even when today is not Friday"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekend-digest
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Send Friday weekend digest
+        run: |
+          if [ "${{ inputs.force }}" = "true" ]; then
+            npm run digest:weekend -- --force
+          else
+            npm run digest:weekend
+          fi
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          AUTH_RESEND_KEY: ${{ secrets.AUTH_RESEND_KEY }}
+          AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+          NEXT_PUBLIC_APP_URL: https://po-znaj.pl
