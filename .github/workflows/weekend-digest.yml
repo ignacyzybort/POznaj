@@ -1,12 +1,15 @@
 name: Weekend digest
 
 on:
+  # 08:00 Warsaw all year: 06:00 UTC in summer (CEST), 07:00 UTC in winter
+  # (CET). The script only sends from 08:00 local time and logs each send, so
+  # the run that fires too early is a no-op and the later one is deduplicated.
   schedule:
-    - cron: "0 7 * * 5"
+    - cron: "0 6,7 * * 5"
   workflow_dispatch:
     inputs:
       force:
-        description: "Send even when today is not Friday"
+        description: "Send even outside the Friday 08:00 Warsaw window"
         type: boolean
         default: false
 

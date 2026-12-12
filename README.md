@@ -92,14 +92,17 @@ npm run recompute-scores # Recompute scores standalone
 
 ```bash
 npm run reminders:sync  # Schedule/cancel event reminders (runs after each scrape)
-npm run digest:weekend  # Friday weekend digest (no-op on other days)
+npm run digest:weekend  # Friday at 08:00 Warsaw (no-op outside that window)
 npm run digest:weekend -- --dry-run  # Preview without sending
-npm run digest:weekend -- --force    # Send outside Friday
+npm run digest:weekend -- --force    # Send outside the Friday window
 ```
 
 Reminders and the Friday digest only go to users with `emailReminders` enabled.
 Both include a signed unsubscribe link; the digest is tracked with a
 `WEEKEND_DIGEST` notification so a retry cannot send it twice in one week.
+The workflow fires at 06:00 and 07:00 UTC on Friday, which is 08:00 Warsaw in
+summer and winter respectively; the early run is a no-op and the late one is
+deduplicated, so the mail lands at 08:00 local time all year.
 
 ## Design System
 

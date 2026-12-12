@@ -46,6 +46,28 @@ export function isDigestDay(now: Date): boolean {
   }).format(now) === "Fri";
 }
 
+/** Current hour in Warsaw (0–23), so the send can be pinned to local time. */
+export function warsawHour(now: Date): number {
+  return Number(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Warsaw",
+      hour: "2-digit",
+      hourCycle: "h23",
+    }).format(now)
+  );
+}
+
+/**
+ * True from 08:00 Warsaw onwards. The workflow fires at both 06:00 and 07:00
+ * UTC on Friday, which is 08:00 in CEST and CET respectively; the earlier run
+ * is a no-op in winter and the later one is deduplicated in summer by the
+ * `WEEKEND_DIGEST` send log. There is deliberately no upper bound so a delayed
+ * GitHub runner still delivers that week.
+ */
+export function isDigestHour(now: Date): boolean {
+  return warsawHour(now) >= 8;
+}
+
 /** "11 grudnia – 13 grudnia" for the current weekend. */
 export function weekendLabel(now: Date): string {
   const { from, to } = weekendRange(now);
@@ -381,7 +403,7 @@ export async function sendWeekendDigests(
     previews: [],
   };
 
-  if (!dryRun && !options.force && !isDigestDay(now)) {
+  if (!dryRun && !options.force && (!isDigestDay(now) || !isDigestHour(now))) {
     return result;
   }
 

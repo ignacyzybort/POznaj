@@ -5,7 +5,9 @@ import {
   digestEventWhen,
   digestSubject,
   isDigestDay,
+  isDigestHour,
   rankWeekendDigestEvents,
+  warsawHour,
   weekendLabel,
   type DigestEvent,
 } from "./digest";
@@ -27,6 +29,18 @@ test("the digest only runs on Friday in Warsaw", () => {
   assert.equal(isDigestDay(new Date("2026-12-11T04:00:00.000Z")), true);
   assert.equal(isDigestDay(new Date("2026-12-10T04:00:00.000Z")), false);
   assert.equal(isDigestDay(new Date("2026-12-13T22:00:00.000Z")), false);
+});
+
+test("the digest waits for 08:00 Warsaw in both CET and CEST", () => {
+  // Winter: 07:00 UTC is 08:00 in Warsaw, 06:00 UTC is still 07:00.
+  assert.equal(warsawHour(new Date("2026-12-11T07:00:00.000Z")), 8);
+  assert.equal(isDigestHour(new Date("2026-12-11T06:00:00.000Z")), false);
+  assert.equal(isDigestHour(new Date("2026-12-11T07:00:00.000Z")), true);
+  // Summer: 06:00 UTC is already 08:00 in Warsaw.
+  assert.equal(warsawHour(new Date("2026-07-10T06:00:00.000Z")), 8);
+  assert.equal(isDigestHour(new Date("2026-07-10T06:00:00.000Z")), true);
+  // A delayed runner still sends.
+  assert.equal(isDigestHour(new Date("2026-12-11T08:30:00.000Z")), true);
 });
 
 test("weekendLabel names the Friday-to-Sunday window", () => {
