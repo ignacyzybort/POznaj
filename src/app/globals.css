@@ -1,7 +1,6 @@
+/* Tailwind provides the base reset and the few utilities still in use
+   (sr-only, h-full, overflow-hidden). Production styling is pz-*. */
 @import "tailwindcss";
-@import "tw-animate-css";
-
-@custom-variant dark (&:is(.dark *));
 
 :root {
   --bg: #FDFCF8;

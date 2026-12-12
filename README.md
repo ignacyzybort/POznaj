@@ -63,8 +63,6 @@ Copy `.env.example` to `.env` and fill in:
 | `AUTH_GOOGLE_ID` | For Google auth | Google OAuth client ID |
 | `AUTH_GOOGLE_SECRET` | For Google auth | Google OAuth client secret |
 | `AUTH_RESEND_KEY` | For email auth | Resend API key for magic links, reminders and the weekend digest |
-| `AUTH_APPLE_ID` | For Apple auth | Apple Services ID |
-| `AUTH_APPLE_SECRET` | For Apple auth | Apple private key |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | For push notifications | VAPID public key |
 | `VAPID_PRIVATE_KEY` | For push notifications | VAPID private key |
 | `VAPID_SUBJECT` | For push notifications | `mailto:...` for VAPID |
@@ -106,7 +104,7 @@ deduplicated, so the mail lands at 08:00 local time all year.
 
 ## Design System
 
-The app uses a **pz-*** CSS design system — no Tailwind utilities for production UI. All colors, shadows, spacing, and typography flow through CSS custom properties.
+The app uses a **pz-*** CSS design system for production UI. Tailwind is kept only for its base reset and the three remaining utilities (`sr-only`, `h-full`, `overflow-hidden`). All colors, shadows, spacing, and typography flow through CSS custom properties.
 
 | Token | Examples |
 |-------|---------|
