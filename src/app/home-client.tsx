@@ -374,7 +374,7 @@ export default function HomeClient({
       {cleanHome && (
         <nav aria-label="Przeglądaj wydarzenia" style={{ padding: "0 18px 18px" }}>
           <div className="pz-scroll-x" style={{ display: "flex", gap: 8 }}>
-            {LANDING_NAV.filter((link) => link.href.startsWith("/wydarzenia")).map((link) => (
+            {LANDING_NAV.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
