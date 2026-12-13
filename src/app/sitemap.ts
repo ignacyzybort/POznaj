@@ -19,6 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/darmowe`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/dzisiaj`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/dla-dzieci`, lastModified: now, changeFrequency: "daily", priority: 0.8 },
+    { url: `${SITE_URL}/miejsca`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
     ...LANDING_CATEGORIES.map((category) => ({
       url: `${SITE_URL}/wydarzenia/${category.slug}`,
       lastModified: now,

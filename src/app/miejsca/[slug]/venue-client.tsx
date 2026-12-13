@@ -26,7 +26,12 @@ export default function VenueClient({
       </div>
 
       <div style={{ padding: "0 18px" }}>
-        <div style={{ marginTop: 20, marginBottom: 8 }}>
+        <div className="pz-mono" style={{ marginTop: 16, fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase" }}>
+          <Link href="/miejsca" style={{ color: "var(--ink-4)", textDecoration: "none" }}>
+            Miejsca w Poznaniu
+          </Link>
+        </div>
+        <div style={{ marginTop: 6, marginBottom: 8 }}>
           <h1 className="pz-display" style={{ margin: 0, fontSize: "clamp(28px, 7vw, 36px)", fontWeight: 400, letterSpacing: "-0.03em", lineHeight: 1.02 }}>
             {label}
           </h1>

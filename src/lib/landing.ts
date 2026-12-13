@@ -100,6 +100,7 @@ export const LANDING_NAV: readonly { href: string; label: string }[] = [
   { href: "/weekend", label: "Weekend" },
   { href: "/darmowe", label: "Za darmo" },
   { href: "/dla-dzieci", label: "Dla dzieci" },
+  { href: "/miejsca", label: "Miejsca" },
 ];
 
 /** Polish plural for whole phrases: "1 wydarzenie", "4 wydarzenia", "12 wydarzeń". */

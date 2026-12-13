@@ -35,6 +35,7 @@ test("LANDING_NAV links every category plus the theme pages", () => {
   assert.ok(hrefs.includes("/darmowe"));
   assert.ok(hrefs.includes("/dzisiaj"));
   assert.ok(hrefs.includes("/dla-dzieci"));
+  assert.ok(hrefs.includes("/miejsca"));
 });
 
 test("eventCountLabel follows Polish plural rules", () => {
