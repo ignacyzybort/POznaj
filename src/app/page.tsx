@@ -1,9 +1,41 @@
+import type { Metadata } from "next";
 import { getEvents, getHomeRails } from "@/lib/events-server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 import HomeClient from "./home-client";
 
 export const dynamic = "force-dynamic";
+
+const HOME_TITLE = "Wydarzenia w Poznaniu — co robić dziś i w weekend";
+const HOME_DESCRIPTION =
+  "Wydarzenia w Poznaniu na dziś, jutro i weekend: koncerty, spektakle, wystawy, kino i darmowe wydarzenia. Kuratorowany kalendarz miasta, aktualizowany codziennie.";
+
+export const metadata: Metadata = {
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    url: "/",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "POznaj — wydarzenia w Poznaniu",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    images: ["/opengraph-image"],
+  },
+};
 
 export default async function HomePage() {
   const session = await auth();
@@ -37,13 +69,24 @@ export default async function HomePage() {
     }, {});
   }
 
+  const structuredData = JSON.stringify([
+    websiteJsonLd(),
+    organizationJsonLd(),
+  ]).replace(/</g, "\\u003c");
+
   return (
-    <HomeClient
-      initialEvents={events}
-      initialTotal={total}
-      initialRails={rails}
-      initialSavedIds={initialSavedIds}
-      initialSavedSlots={initialSavedSlots}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: structuredData }}
+      />
+      <HomeClient
+        initialEvents={events}
+        initialTotal={total}
+        initialRails={rails}
+        initialSavedIds={initialSavedIds}
+        initialSavedSlots={initialSavedSlots}
+      />
+    </>
   );
 }

@@ -304,9 +304,10 @@ export default function HomeClient({
           {PL_DAY_FULL[today.getDay()]}, {fmtFullDate(today)}
         </span>
         <h1>
-          Poznań nie<br /><em>zasypia.</em>
+          Wydarzenia<br />{" "}<em>w Poznaniu</em>
         </h1>
-        <div className="pz-masthead-foot" style={{ justifyContent: "flex-end" }}>
+        <div className="pz-masthead-foot" style={{ justifyContent: "space-between" }}>
+          <span className="pz-eyebrow">Poznań nie zasypia.</span>
           <span className="pz-eyebrow">{eventCountLabel(total)} w mieście</span>
         </div>
       </div>

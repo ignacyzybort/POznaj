@@ -7,7 +7,10 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/profil", "/settings", "/lista", "/onboarding"],
+        // HTML private pages use noindex + X-Robots-Tag so crawlers can read
+        // the directive. Disallowing them here hid the noindex and let stale
+        // URLs stay in the index.
+        disallow: ["/api/"],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

@@ -81,7 +81,7 @@ export default function TonightHero({
           <div className="pz-poster-index" style={{ marginBottom: 8, opacity: 0.78, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {CAT_LABEL[ev.category] ?? ev.category} · {ev.time ?? "cały dzień"} · {ev.placeName}
           </div>
-          <h1 className="pz-poster-title" style={{ margin: 0 }}>{ev.title}</h1>
+          <h2 className="pz-poster-title" style={{ margin: 0 }}>{ev.title}</h2>
           {ev.description && (
             <p style={{ margin: "10px 0 0", fontSize: "var(--text-base)", lineHeight: 1.4, opacity: 0.9, maxWidth: "92%" }}>
               {ev.description.length > 100 ? `${ev.description.slice(0, 100)}…` : ev.description}

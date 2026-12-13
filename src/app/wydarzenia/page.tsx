@@ -15,7 +15,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const TITLE = "Wydarzenia w Poznaniu — co się dzieje";
+const TITLE = "Kalendarz wydarzeń w Poznaniu — co się dzieje";
 const DESCRIPTION =
   "Co się dzieje w Poznaniu? Koncerty, spektakle, wystawy, warsztaty i kino — wybrane wydarzenia na najbliższe dni i weekend.";
 

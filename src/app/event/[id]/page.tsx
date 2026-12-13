@@ -4,6 +4,11 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { SITE_URL } from "@/lib/site";
 import { displayTitle } from "@/lib/feed";
+import {
+  eventBreadcrumbJsonLd,
+  eventSeoDescription,
+  eventSeoTitle,
+} from "@/lib/seo";
 import { notFound } from "next/navigation";
 import EventDetailClient, { type InitialEvent } from "./event-detail-client";
 
@@ -15,12 +20,6 @@ const getEvent = cache(async (id: string) =>
     include: { vibes: { select: { vibe: true } } },
   }),
 );
-
-function metaDescription(event: { title: string; placeName: string; description: string | null }): string {
-  const raw = event.description?.replace(/\s+/g, " ").trim();
-  const fallback = `${displayTitle(event.title)} — ${event.placeName}, Poznań. Sprawdź szczegóły, godziny i bilety.`;
-  return (raw || fallback).slice(0, 158);
-}
 
 export async function generateMetadata({
   params,
@@ -34,8 +33,8 @@ export async function generateMetadata({
     return { title: "Nie znaleziono wydarzenia", robots: { index: false, follow: false } };
   }
 
-  const title = displayTitle(event.title);
-  const description = metaDescription(event);
+  const title = eventSeoTitle(event);
+  const description = eventSeoDescription(event);
 
   return {
     title,
@@ -170,14 +169,19 @@ export default async function EventDetailPage({
     coordsY: e.coordsY ?? undefined,
   }));
 
-  const jsonLd = eventJsonLd(event);
+  const structuredData = [
+    eventJsonLd(event),
+    eventBreadcrumbJsonLd(event),
+  ].filter(Boolean);
 
   return (
     <>
-      {jsonLd && (
+      {structuredData.length > 0 && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          }}
         />
       )}
       <EventDetailClient

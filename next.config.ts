@@ -62,7 +62,26 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    const privatePages = [
+      "/profil",
+      "/lista",
+      "/settings",
+      "/settings/:path*",
+      "/onboarding",
+      "/onboarding/:path*",
+      "/user/:path*",
+    ];
+
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      // Keep authenticated screens out of the index even if a link leaks.
+      // These routes stay crawlable on purpose: a robots.txt disallow would
+      // prevent Google from ever seeing the noindex directive.
+      ...privatePages.map((source) => ({
+        source,
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      })),
+    ];
   },
 };
 

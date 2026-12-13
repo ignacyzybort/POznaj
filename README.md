@@ -58,6 +58,8 @@ Copy `.env.example` to `.env` and fill in:
 
 | Variable | Required | Description |
 |----------|----------|-------------|
+| `NEXT_PUBLIC_SITE_URL` | Recommended | Canonical public URL; defaults to `https://www.po-znaj.pl` |
+| `GOOGLE_SITE_VERIFICATION` | Optional | Google Search Console verification token |
 | `DATABASE_URL` | Yes | Neon PostgreSQL connection string |
 | `AUTH_SECRET` | Yes | Auth.js secret (`openssl rand -base64 32`) |
 | `AUTH_GOOGLE_ID` | For Google auth | Google OAuth client ID |

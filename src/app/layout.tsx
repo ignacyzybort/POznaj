@@ -18,6 +18,9 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION,
+  },
   manifest: "/manifest.json",
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: SITE_NAME },
   openGraph: {
