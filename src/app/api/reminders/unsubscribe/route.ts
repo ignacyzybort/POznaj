@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { SITE_URL } from "@/lib/site";
 import { syncReminders, verifyUnsubscribeToken } from "@/lib/reminders";
 
 function page(title: string, body: string) {
@@ -9,7 +10,7 @@ function page(title: string, body: string) {
 <div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#6B675C">POznaj</div>
 <h1 style="font-family:Georgia,serif;font-size:26px;margin:10px 0 12px">${title}</h1>
 <p style="font-size:15px;line-height:1.6;color:#3D3A33;margin:0 0 20px">${body}</p>
-<a href="https://po-znaj.pl" style="display:inline-block;background:#3D5A40;color:#fff;text-decoration:none;padding:12px 18px;font-size:15px;font-weight:600">Wróć do POznaj</a>
+<a href="${SITE_URL}" style="display:inline-block;background:#3D5A40;color:#fff;text-decoration:none;padding:12px 18px;font-size:15px;font-weight:600">Wróć do POznaj</a>
 </div></body></html>`;
 }
 

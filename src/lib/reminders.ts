@@ -3,7 +3,7 @@ import { PrismaClient } from "@prisma/client";
 import { cancelScheduledEmail, isEmailConfigured, sendEmail } from "./email";
 import { formatWarsaw, getEventSlots, reminderInstant } from "./warsaw-time";
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://po-znaj.pl";
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://www.po-znaj.pl";
 const HORIZON_MS = 29 * 24 * 60 * 60 * 1000;
 
 export function eventStartInstant(event: { startDate: Date; time: string | null }): Date {

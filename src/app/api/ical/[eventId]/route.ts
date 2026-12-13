@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { SITE_URL } from "@/lib/site";
 import { getEventSlots, icalDate, icalDateValue, warsawParts } from "@/lib/warsaw-time";
 
 function escapeIcal(value: string) {
@@ -69,11 +70,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const minutes = Number.isFinite(rawMinutes) ? Math.min(Math.max(Math.round(rawMinutes), 5), 1440) : 30;
 
     const title = escapeIcal(event.title);
+    const eventUrl = `${SITE_URL}/event/${event.id}`;
     const desc = escapeIcal(
-      [event.description, "", `Szczegóły: https://po-znaj.pl/event/${event.id}`].filter(Boolean).join("\n")
+      [event.description, "", `Szczegóły: ${eventUrl}`].filter(Boolean).join("\n")
     );
     const location = escapeIcal([event.placeName, event.address].filter(Boolean).join(", "));
-    const url = `https://po-znaj.pl/event/${event.id}`;
+    const url = eventUrl;
     const stamp = icalDate(new Date());
     const slots = getEventSlots(event.startDate, event.time);
 
