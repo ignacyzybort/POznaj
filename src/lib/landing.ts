@@ -92,12 +92,14 @@ export const LANDING_CATEGORIES: readonly LandingCategory[] = [
 
 export const LANDING_NAV: readonly { href: string; label: string }[] = [
   { href: "/wydarzenia", label: "Wydarzenia" },
+  { href: "/dzisiaj", label: "Dziś" },
   ...LANDING_CATEGORIES.map((category) => ({
     href: `/wydarzenia/${category.slug}`,
     label: category.navLabel,
   })),
   { href: "/weekend", label: "Weekend" },
   { href: "/darmowe", label: "Za darmo" },
+  { href: "/dla-dzieci", label: "Dla dzieci" },
 ];
 
 /** Polish plural for whole phrases: "1 wydarzenie", "4 wydarzenia", "12 wydarzeń". */
@@ -171,6 +173,19 @@ export function weekendLabel(now: Date): string {
     return `${start.day} ${startMonth} – ${end.day} ${endMonth} ${end.year}`;
   }
   return `${start.day}–${end.day} ${startMonth} ${end.year}`;
+}
+
+/** "niedziela, 13 grudnia 2026" — the day the /dzisiaj page covers. */
+const TODAY_FORMAT = new Intl.DateTimeFormat("pl-PL", {
+  timeZone: "Europe/Warsaw",
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+export function todayLabel(now: Date): string {
+  return TODAY_FORMAT.format(now);
 }
 
 // ---------------------------------------------------------------------------

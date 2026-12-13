@@ -7,6 +7,7 @@ import {
   findLandingCategory,
   itemListJsonLd,
   landingCategoryPath,
+  todayLabel,
   weekendLabel,
   eventCountLabel,
 } from "./landing";
@@ -32,6 +33,8 @@ test("LANDING_NAV links every category plus the theme pages", () => {
   }
   assert.ok(hrefs.includes("/weekend"));
   assert.ok(hrefs.includes("/darmowe"));
+  assert.ok(hrefs.includes("/dzisiaj"));
+  assert.ok(hrefs.includes("/dla-dzieci"));
 });
 
 test("eventCountLabel follows Polish plural rules", () => {
@@ -59,6 +62,11 @@ test("weekendLabel spells out both months when the weekend crosses one", () => {
 
 test("weekendLabel spells out both years around New Year", () => {
   assert.equal(weekendLabel(at("2027-12-31")), "31 grudnia 2027 – 2 stycznia 2028");
+});
+
+test("todayLabel names the warsaw day in Polish", () => {
+  assert.equal(todayLabel(at("2026-12-13")), "niedziela, 13 grudnia 2026");
+  assert.equal(todayLabel(new Date("2026-12-13T23:30:00+01:00")), "niedziela, 13 grudnia 2026");
 });
 
 test("breadcrumbJsonLd points the root at the bare site URL", () => {

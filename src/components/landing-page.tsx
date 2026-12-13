@@ -21,6 +21,7 @@ export default function LandingPage({
   emptyText,
   related,
   capped = false,
+  cappedNote,
 }: {
   breadcrumbs: readonly LandingCrumb[];
   eyebrow: string;
@@ -35,6 +36,8 @@ export default function LandingPage({
   related: readonly { href: string; label: string }[];
   /** The page shows a capped selection rather than the full catalogue. */
   capped?: boolean;
+  /** Explains the cap; defaults to the "best rated" wording. */
+  cappedNote?: string;
 }) {
   return (
     <div
@@ -133,8 +136,17 @@ export default function LandingPage({
 
           {capped && (
             <p className="pz-mono" style={{ margin: "0 0 14px", fontSize: 11, color: "var(--ink-4)", letterSpacing: "0.04em" }}>
-              Pokazujemy {events.length} najlepiej ocenionych — pełna lista jest w{" "}
-              <Link href="/plan" style={{ color: "var(--ink-2)" }}>kalendarzu</Link>.
+              {cappedNote ? (
+                <>
+                  {cappedNote} Pełna lista jest w{" "}
+                  <Link href="/plan" style={{ color: "var(--ink-2)" }}>kalendarzu</Link>.
+                </>
+              ) : (
+                <>
+                  Pokazujemy {events.length} najlepiej ocenionych — pełna lista jest w{" "}
+                  <Link href="/plan" style={{ color: "var(--ink-2)" }}>kalendarzu</Link>.
+                </>
+              )}
             </p>
           )}
 

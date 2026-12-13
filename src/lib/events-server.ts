@@ -349,7 +349,17 @@ function toLandingEvent(e: LandingRow): LandingEvent {
 export type LandingQuery =
   | { kind: "category"; category: string }
   | { kind: "weekend" }
-  | { kind: "free" };
+  | { kind: "free" }
+  | { kind: "today" }
+  | { kind: "kids" };
+
+/** Titles/descriptions that mark an event as family-friendly. */
+const KIDS_OR: Prisma.EventWhereInput[] = [
+  { title: { contains: "dziec", mode: "insensitive" } },
+  { description: { contains: "dziec", mode: "insensitive" } },
+  { title: { contains: "rodzinn", mode: "insensitive" } },
+  { description: { contains: "rodzinn", mode: "insensitive" } },
+];
 
 export const LANDING_PAGE_LIMIT = 60;
 
@@ -359,11 +369,23 @@ export const getLandingEvents = unstable_cache(
     const base: Prisma.EventWhereInput = { endDate: { gte: now }, ...NOT_CANCELLED };
     let where: Prisma.EventWhereInput = base;
     let weekend: { from: string; to: string } | null = null;
+    let today: string | null = null;
 
     if (query.kind === "category") {
       where = { ...base, category: query.category as never };
     } else if (query.kind === "free") {
       where = { ...base, OR: freePriceWhere() };
+    } else if (query.kind === "kids") {
+      where = { ...base, OR: KIDS_OR };
+    } else if (query.kind === "today") {
+      // Everything that happens today, including multi-day exhibitions and
+      // shows that started earlier in the week and run into the evening.
+      today = warsawDayKey(now);
+      where = {
+        ...base,
+        endDate: { gte: dayStartUtc(today) },
+        startDate: { lte: dayStartUtc(addDaysToKey(today, 1)) },
+      };
     } else {
       weekend = weekendRange(now);
       where = {
@@ -395,9 +417,25 @@ export const getLandingEvents = unstable_cache(
           warsawDayKey(e.startDate) <= weekend!.to &&
           warsawDayKey(e.endDate) >= weekend!.from,
       );
+    } else if (query.kind === "today" && today) {
+      events = events.filter(
+        (e) =>
+          warsawDayKey(e.startDate) <= today! &&
+          warsawDayKey(e.endDate) >= today!,
+      );
     }
 
     if (query.kind === "category") return events;
+    if (query.kind === "today") {
+      // A day plan reads by the clock, not by score.
+      return [...events]
+        .sort(
+          (a, b) =>
+            a.startDate.localeCompare(b.startDate) ||
+            (a.time ?? "99:99").localeCompare(b.time ?? "99:99"),
+        )
+        .slice(0, LANDING_PAGE_LIMIT);
+    }
     return diversifyFeed(events).slice(0, LANDING_PAGE_LIMIT);
   },
   ["landing-events"],
@@ -409,13 +447,16 @@ export type LandingStats = {
   byCategory: Record<string, number>;
   free: number;
   weekend: number;
+  today: number;
+  kids: number;
 };
 
 export const getLandingStats = unstable_cache(async (): Promise<LandingStats> => {
   const now = new Date();
   const { from, to } = weekendRange(now);
+  const today = warsawDayKey(now);
 
-  const [byCategory, total, freeRows, weekendRows] = await Promise.all([
+  const [byCategory, total, freeRows, weekendRows, todayCount, kidsCount] = await Promise.all([
     prisma.event.groupBy({
       by: ["category"],
       where: { endDate: { gte: now }, ...NOT_CANCELLED },
@@ -436,6 +477,16 @@ export const getLandingStats = unstable_cache(async (): Promise<LandingStats> =>
       select: { startDate: true, endDate: true },
       take: 2000,
     }),
+    prisma.event.count({
+      where: {
+        endDate: { gte: dayStartUtc(today) },
+        startDate: { lte: dayStartUtc(addDaysToKey(today, 1)) },
+        ...NOT_CANCELLED,
+      },
+    }),
+    prisma.event.count({
+      where: { endDate: { gte: now }, ...NOT_CANCELLED, OR: KIDS_OR },
+    }),
   ]);
 
   const counts: Record<string, number> = {};
@@ -451,5 +502,7 @@ export const getLandingStats = unstable_cache(async (): Promise<LandingStats> =>
       (event) =>
         warsawDayKey(event.startDate) <= to && warsawDayKey(event.endDate) >= from,
     ).length,
+    today: todayCount,
+    kids: kidsCount,
   };
 }, ["landing-stats"], LIST_CACHE);

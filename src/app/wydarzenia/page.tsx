@@ -117,6 +117,24 @@ export default async function EventsHubPage() {
           <span className="pz-display" style={{ fontSize: 22, letterSpacing: "-0.03em" }}>Za darmo</span>
           <span style={{ fontSize: 13, color: "var(--ink-3)" }}>Wystawy, warsztaty i koncerty bez biletu.</span>
         </Link>
+        <Link
+          href="/dzisiaj"
+          className="pz-card pz-card-lift"
+          style={{ padding: "16px 16px 18px", display: "flex", flexDirection: "column", gap: 6, color: "inherit", textDecoration: "none" }}
+        >
+          <span className="pz-eyebrow">{eventCountLabel(stats.today)}</span>
+          <span className="pz-display" style={{ fontSize: 22, letterSpacing: "-0.03em" }}>Dziś w Poznaniu</span>
+          <span style={{ fontSize: 13, color: "var(--ink-3)" }}>Plan na dziś — od porannych warsztatów po wieczorne koncerty.</span>
+        </Link>
+        <Link
+          href="/dla-dzieci"
+          className="pz-card pz-card-lift"
+          style={{ padding: "16px 16px 18px", display: "flex", flexDirection: "column", gap: 6, color: "inherit", textDecoration: "none" }}
+        >
+          <span className="pz-eyebrow">{eventCountLabel(stats.kids)}</span>
+          <span className="pz-display" style={{ fontSize: 22, letterSpacing: "-0.03em" }}>Dla dzieci</span>
+          <span style={{ fontSize: 13, color: "var(--ink-3)" }}>Spektakle, warsztaty i wydarzenia rodzinne.</span>
+        </Link>
       </div>
     </LandingPage>
   );
