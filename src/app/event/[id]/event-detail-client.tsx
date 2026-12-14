@@ -16,6 +16,7 @@ import Portal from "@/components/portal";
 import ShareModal from "@/components/share-modal";
 import { CalIcon, PinIcon, UsersIcon, SparkIcon, BookmarkIcon, CheckIcon, BackIcon, ShareIcon, SendIcon } from "@/components/icons";
 import { getCsrfToken } from "@/lib/csrf";
+import { hasInAppHistory } from "@/components/nav-history";
 
 export type InitialEvent = {
   id: string;
@@ -156,12 +157,19 @@ export default function EventDetailClient({
     }
   };
 
+  // Landing on an event from Google or a shared link, "back" would leave the
+  // site for the search results. Only honour in-app history; otherwise go home.
+  const handleBack = () => {
+    if (hasInAppHistory()) router.back();
+    else router.replace("/");
+  };
+
   return (
     <div data-category={event.category} style={{ position: "absolute", inset: 0, background: "var(--bg)", zIndex: 30 }}>
       <div className="pz-scroll" style={{ position: "absolute", inset: 0, bottom: "calc(92px + var(--safe-b))" }}>
         <div className="pz-page pz-detail-column" style={{ position: "relative" }}>
         <div style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 5, padding: "calc(16px + var(--safe-t)) 16px 10px", display: "flex", justifyContent: "space-between", gap: 8 }}>
-          <button onClick={() => router.back()} aria-label="Wróć" style={{ width: 44, height: 44, borderRadius: 99, border: 0, background: "var(--bg-elev)", color: "var(--ink)", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", boxShadow: "var(--shadow-sm)" }}><BackIcon size={20} /></button>
+          <button onClick={handleBack} aria-label="Wróć" style={{ width: 44, height: 44, borderRadius: 99, border: 0, background: "var(--bg-elev)", color: "var(--ink)", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", boxShadow: "var(--shadow-sm)" }}><BackIcon size={20} /></button>
           <button onClick={() => setShowShare(true)} aria-label="Wyślij znajomemu" style={{ width: 44, height: 44, borderRadius: 99, border: 0, background: "var(--bg-elev)", color: "var(--ink)", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", boxShadow: "var(--shadow-sm)" }}><SendIcon size={20} /></button>
           <button onClick={onShare} aria-label="Udostępnij" style={{ width: 44, height: 44, borderRadius: 99, border: 0, background: "var(--bg-elev)", color: "var(--ink)", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", boxShadow: "var(--shadow-sm)" }}><ShareIcon size={20} /></button>
         </div>

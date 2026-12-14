@@ -7,6 +7,7 @@ import ThemeProvider from "@/components/theme-provider";
 import TabBar from "@/components/tab-bar";
 import PageTransition from "@/components/page-transition";
 import OnboardingGate from "@/components/onboarding-gate";
+import NavHistory from "@/components/nav-history";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -59,6 +60,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <ThemeProvider>
             <AuthProvider session={session}>
               <OnboardingGate />
+              <NavHistory />
               <PageTransition><div id="main-content" role="main">{children}</div></PageTransition>
               <TabBar />
               <Analytics />

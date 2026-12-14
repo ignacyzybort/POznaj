@@ -97,18 +97,20 @@ function venueJsonLd(slug: string, label: string, events: VenueEvents) {
   const first = events[0];
   const path = venuePath(slug);
 
+  const addressFor = (streetAddress: string | null | undefined) => ({
+    "@type": "PostalAddress",
+    streetAddress: streetAddress ?? undefined,
+    addressLocality: "Poznań",
+    addressRegion: "Wielkopolskie",
+    addressCountry: "PL",
+  });
+
   return {
     "@context": "https://schema.org",
     "@type": "Place",
     name: label,
     url: `${SITE_URL}${path}`,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: first?.address ?? undefined,
-      addressLocality: "Poznań",
-      addressRegion: "Wielkopolskie",
-      addressCountry: "PL",
-    },
+    address: addressFor(first?.address),
     geo:
       first?.coordsX != null && first.coordsY != null
         ? {
@@ -124,6 +126,15 @@ function venueJsonLd(slug: string, label: string, events: VenueEvents) {
       endDate: e.endDate.toISOString(),
       url: `${SITE_URL}/event/${e.id}`,
       image: e.imageUrl ?? undefined,
+      eventStatus: "https://schema.org/EventScheduled",
+      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      // Google rejects an Event without a location — this was the 89-item
+      // "Brakujące pole location" report in Search Console.
+      location: {
+        "@type": "Place",
+        name: label,
+        address: addressFor(e.address ?? first?.address),
+      },
     })),
   };
 }
