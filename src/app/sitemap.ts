@@ -4,9 +4,11 @@ import { getVenueSlug } from "@/lib/slug";
 import { SITE_URL } from "@/lib/site";
 import { LANDING_CATEGORIES } from "@/lib/landing";
 
-// Google re-fetches the sitemap regularly; revalidate hourly instead of
-// rebuilding the event/venue list on every crawl.
-export const revalidate = 3600;
+// Serve a fresh list on every crawl. ISR was not refreshing this metadata
+// route in production: the CDN kept serving a snapshot from 40 hours earlier
+// (~180 expired events, ~200 new ones missing). The sitemap is one cheap
+// query and Google requests it rarely, so it is dynamic instead.
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
@@ -46,6 +48,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const venues = new Map<string, Date>();
     for (const event of events) {
+      // "Poznań" is the scraper fallback for an unknown address, not a venue.
+      // The /miejsca directory already skips it; the sitemap must too, or it
+      // publishes a catch-all page titled after whichever event comes first.
+      if (event.placeName.trim().toLocaleLowerCase("pl") === "poznań") continue;
       const slug = getVenueSlug(event.placeName);
       const previous = venues.get(slug);
       if (!previous || event.updatedAt > previous) venues.set(slug, event.updatedAt);

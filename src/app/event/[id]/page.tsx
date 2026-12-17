@@ -30,7 +30,11 @@ export async function generateMetadata({
   const event = await getEvent(id);
 
   if (!event) {
-    return { title: "Nie znaleziono wydarzenia", robots: { index: false, follow: false } };
+    // Throw before streaming starts so the response is a real HTTP 404. The
+    // page also calls notFound(), but by then a loading.tsx Suspense boundary
+    // would already have flushed a 200. That is why this segment deliberately
+    // has no loading.tsx (and the root one was removed).
+    notFound();
   }
 
   const title = eventSeoTitle(event);
