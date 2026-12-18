@@ -76,9 +76,22 @@ export function weekendLabel(now: Date): string {
   return `${start} – ${end}`;
 }
 
-/** "pt, 11 gru, 19:00" — a compact one-line date for the e-mail. */
-export function digestEventWhen(event: DigestEvent): string {
-  const date = formatWarsaw(new Date(event.startDate), {
+/**
+ * "pt, 11 gru, 19:00" — a compact one-line date for the e-mail.
+ *
+ * Running exhibitions and festivals must not be labelled with their opening
+ * date: "pon., 19 paź" reads as a past event. Mirror relWhen() from the site
+ * and say "Trwa do 8 lut" instead. `now` is passed in so a digest built for a
+ * given send time renders deterministically.
+ */
+export function digestEventWhen(event: DigestEvent, now = new Date()): string {
+  const start = new Date(event.startDate);
+  const end = new Date(event.endDate);
+  if (start.getTime() <= now.getTime() && end.getTime() >= now.getTime()) {
+    return `Trwa do ${formatWarsaw(end, { day: "numeric", month: "short" })}`;
+  }
+
+  const date = formatWarsaw(start, {
     weekday: "short",
     day: "numeric",
     month: "short",
@@ -148,11 +161,11 @@ function eventUrl(id: string, appUrl: string): string {
   return `${appUrl}/event/${encodeURIComponent(id)}`;
 }
 
-function eventRow(event: DigestEvent, appUrl: string): string {
+function eventRow(event: DigestEvent, appUrl: string, now: Date): string {
   const place = event.placeName ? ` · ${escapeHtml(event.placeName)}` : "";
   return `<tr><td style="padding:14px 0;border-top:1px solid #E7E3D8">
     <a href="${eventUrl(event.id, appUrl)}" style="font-size:17px;line-height:1.35;font-weight:600;color:#14130F;text-decoration:none">${escapeHtml(event.title)}</a>
-    <div style="margin-top:4px;font-size:13px;line-height:1.5;color:#6B675C">${digestEventWhen(event)}${place}</div>
+    <div style="margin-top:4px;font-size:13px;line-height:1.5;color:#6B675C">${digestEventWhen(event, now)}${place}</div>
   </td></tr>`;
 }
 
@@ -184,13 +197,13 @@ export function buildWeekendDigest(params: {
 
   if (params.plans.length > 0) {
     textBlocks.push("", "TWOJE PLANY", ...params.plans.map(
-      (event) => `- ${event.title}\n  ${digestEventWhen(event)} · ${event.placeName}\n  ${eventUrl(event.id, appUrl)}`
+      (event) => `- ${event.title}\n  ${digestEventWhen(event, params.now)} · ${event.placeName}\n  ${eventUrl(event.id, appUrl)}`
     ));
   }
 
   if (params.picks.length > 0) {
     textBlocks.push("", "WARTO ZOBACZYĆ", ...params.picks.map(
-      (event) => `- ${event.title}\n  ${digestEventWhen(event)} · ${event.placeName}\n  ${eventUrl(event.id, appUrl)}`
+      (event) => `- ${event.title}\n  ${digestEventWhen(event, params.now)} · ${event.placeName}\n  ${eventUrl(event.id, appUrl)}`
     ));
   }
 
@@ -204,14 +217,14 @@ export function buildWeekendDigest(params: {
   const plansHtml = params.plans.length > 0
     ? `<tr><td style="padding:24px 28px 0">
         <div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#6B675C">Twoje plany</div>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${params.plans.map((event) => eventRow(event, appUrl)).join("")}</table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${params.plans.map((event) => eventRow(event, appUrl, params.now)).join("")}</table>
       </td></tr>`
     : "";
 
   const picksHtml = params.picks.length > 0
     ? `<tr><td style="padding:24px 28px 0">
         <div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#6B675C">Warto zobaczyć</div>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${params.picks.map((event) => eventRow(event, appUrl)).join("")}</table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${params.picks.map((event) => eventRow(event, appUrl, params.now)).join("")}</table>
       </td></tr>`
     : "";
 

@@ -91,6 +91,37 @@ test("digestEventWhen keeps the first showtime only", () => {
   assert.doesNotMatch(formatted, /21:00/);
 });
 
+test("digestEventWhen shows the end date for events that are already running", () => {
+  // Friday 08:00 Warsaw. The exhibition opened in October and runs to 8 Feb.
+  const now = new Date("2026-12-18T07:00:00.000Z");
+  const formatted = digestEventWhen(
+    event({
+      id: "exhibition",
+      startDate: "2026-10-19T12:00:00.000Z",
+      endDate: "2027-02-08T12:00:00.000Z",
+    }),
+    now
+  );
+
+  assert.equal(formatted, "Trwa do 8 lut");
+  assert.doesNotMatch(formatted, /19 paź/);
+});
+
+test("digestEventWhen keeps the start date for events that have not begun", () => {
+  const now = new Date("2026-12-18T07:00:00.000Z");
+  const formatted = digestEventWhen(
+    event({
+      id: "tomorrow",
+      startDate: "2026-12-19T18:00:00.000Z",
+      endDate: "2026-12-19T20:00:00.000Z",
+      time: "19:00",
+    }),
+    now
+  );
+
+  assert.equal(formatted, "sob., 19 gru, 19:00");
+});
+
 test("digestSubject uses Polish count plurals", () => {
   assert.equal(digestSubject(1), "Weekend w Poznaniu: 1 pomysł");
   assert.equal(digestSubject(3), "Weekend w Poznaniu: 3 pomysły");
@@ -114,4 +145,33 @@ test("buildWeekendDigest renders plans, picks and safe links", () => {
   assert.match(content.html, /https:\/\/po-znaj\.pl\/event\/pick/);
   assert.match(content.text, /Cześć Ania!/);
   assert.match(content.text, /Nie chcesz już tych wiadomości/);
+});
+
+test("buildWeekendDigest labels running picks and plans with their end date", () => {
+  const now = new Date("2026-12-18T07:00:00.000Z");
+  const ongoing = {
+    startDate: "2026-11-13T12:00:00.000Z",
+    endDate: "2026-12-21T12:00:00.000Z",
+  };
+  const content = buildWeekendDigest({
+    now,
+    plans: [event({ id: "plan", title: "Wielka Fabryka Elfów", ...ongoing })],
+    picks: [
+      event({
+        id: "exhibition",
+        title: "POLA BADAWCZE",
+        startDate: "2026-12-04T12:00:00.000Z",
+        endDate: "2027-01-10T12:00:00.000Z",
+      }),
+    ],
+    unsubscribeUrl: "https://po-znaj.pl/api/reminders/unsubscribe?token=abc",
+    appUrl: "https://po-znaj.pl",
+  });
+
+  for (const body of [content.html, content.text]) {
+    assert.match(body, /Trwa do 21 gru/);
+    assert.match(body, /Trwa do 10 sty/);
+    assert.doesNotMatch(body, /13 lis/);
+    assert.doesNotMatch(body, /4 gru/);
+  }
 });
